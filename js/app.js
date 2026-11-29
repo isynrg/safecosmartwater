@@ -86,13 +86,13 @@
   let clientP = LS.get("sc_client", null); // homeowner copy of a shared proposal
   let mode = "rep"; // "rep" | "client"
   let saveTimer = null;
-  const saveSettings = () => LS.set("sc_settings", settings);
+  const saveSettings = () => { LS.set("sc_settings", settings); if (typeof queueSettingsPush === "function") queueSettingsPush(); };
   function persist(p) {
     if (p) p.updated = Date.now();
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => { if (mode === "client") LS.set("sc_client", clientP); else LS.set(PKEY, proposals); }, 150);
+    saveTimer = setTimeout(() => { if (mode === "client") LS.set("sc_client", clientP); else { LS.set(PKEY, proposals); queueSync(); } }, 150);
   }
-  function persistNow() { clearTimeout(saveTimer); if (mode === "client") LS.set("sc_client", clientP); else LS.set(PKEY, proposals); }
+  function persistNow() { clearTimeout(saveTimer); if (mode === "client") LS.set("sc_client", clientP); else { LS.set(PKEY, proposals); queueSync(); } }
 
   /* settings used to price a proposal: live settings for reps, the shared snapshot for homeowners */
   const S = (p) => (mode === "client" && p && p.snap ? p.snap : settings);
@@ -112,7 +112,7 @@
     let chosen = opts.findIndex((o) => o.recommended); if (chosen < 0) chosen = opts.length - 1;
     const best = bestPlan(settings.financePlans);
     return {
-      id: uid(), order: orderNo(), status: "draft", created: Date.now(), updated: Date.now(), rep: (me && me.name) || settings.reps[0] || "",
+      id: uid(), ownerId: me ? me.id : undefined, order: orderNo(), status: "draft", created: Date.now(), updated: Date.now(), rep: (me && me.name) || settings.reps[0] || "",
       customer: { name: "", co: "", phone: "", email: "", address: "", city: "", state: "TX", zip: "" },
       test: { hardness: null, chlorine: null, tds: null, iron: null, ph: null, notes: "" },
       area: { zip: "", utility: "", served: "", source: "", url: "", pws: "", contaminants: [], pulledAt: null },
@@ -275,6 +275,7 @@
   }
 
   function renderTop() {
+    setTimeout(() => setSync(syncState), 0);
     const top = $("#topbar");
     const c = (mode === "client" && clientP && clientP.snap ? clientP.snap.company : settings.company);
     if (mode === "client") {
@@ -289,7 +290,7 @@
         <a href="#/new">${ic("plus")}<span>New proposal</span></a>
         ${isOwner() ? `<a href="#/settings" class="${h.startsWith("#/settings") ? "on" : ""}">${ic("gear")}<span>Settings</span></a>` : ""}
       </nav>
-      ${me ? `<div class="who"><span class="avatar">${esc(initialsOf(me.name))}</span><span class="who-name"><b>${esc(me.name)}</b><small>${me.role === "owner" ? "Owner" : "Sales rep"}</small></span><button class="btn ghost sm" data-act="signout">Sign out</button></div>` : ""}`;
+      ${me ? `<span id="syncBadge" class="sync"></span><div class="who"><span class="avatar">${esc(initialsOf(me.name))}</span><span class="who-name"><b>${esc(me.name)}</b><small>${me.role === "owner" ? "Owner" : "Sales rep"}</small></span><button class="btn ghost sm" data-act="signout">Sign out</button></div>` : ""}`;
   }
 
   /* ======================================================================
@@ -300,20 +301,23 @@
     { id: "signed", title: "Signed" }, { id: "installed", title: "Installed" },
   ];
   let pipeQuery = "";
+  let pipeScope = "team";
   function renderPipeline() {
     const q = pipeQuery.toLowerCase();
-    const list = proposals.filter((p) => !q || [p.customer.name, p.customer.city, p.customer.zip, p.rep, p.order].join(" ").toLowerCase().includes(q));
+    const scoped = me && me.role === "owner" && pipeScope === "mine" ? proposals.filter((p) => p.ownerId === me.id) : proposals;
+    const list = scoped.filter((p) => !q || [p.customer.name, p.customer.city, p.customer.zip, p.rep, p.order].join(" ").toLowerCase().includes(q));
     const val = (p) => optTotals(p, chosenOpt(p)).total;
     const sum = (arr) => arr.reduce((a, p) => a + val(p), 0);
-    const open = proposals.filter((p) => ["draft", "presented", "sent"].includes(p.status));
-    const won = proposals.filter((p) => ["signed", "installed"].includes(p.status));
-    const pitched = proposals.filter((p) => p.status !== "draft");
+    const open = scoped.filter((p) => ["draft", "presented", "sent"].includes(p.status));
+    const won = scoped.filter((p) => ["signed", "installed"].includes(p.status));
+    const pitched = scoped.filter((p) => p.status !== "draft");
     const rate = pitched.length ? Math.round((won.length / pitched.length) * 100) : 0;
     $("#view").innerHTML = `
       <section class="page">
         <div class="page-head">
           <div><div class="eyebrow">Sales pipeline</div><h1>Proposals</h1></div>
           <div class="row gap wrap">
+            ${me && me.role === "owner" ? `<div class="seg scope">${[["team", "Whole team"], ["mine", "My deals"]].map(([k, l]) => `<button class="${pipeScope === k ? "on" : ""}" data-act="pipe-scope" data-k="${k}">${l}</button>`).join("")}</div>` : ""}
             <label class="search">${ic("search")}<input id="pipeSearch" placeholder="Search name, city, ZIP, rep" value="${esc(pipeQuery)}"></label>
             <button class="btn ghost" data-act="import-link">${ic("link")} Import signed link</button>
             <button class="btn ghost" data-act="backup">${ic("download")} Backup</button>
@@ -1458,6 +1462,9 @@
       LS.set(PKEY, mine);
     }
     proposals = mine;
+    proposals.forEach((p) => { if (!p.ownerId) p.ownerId = u.id; });
+    synced = LS.get("sc_synced:" + u.id, {});
+    settingsStamp = LS.get("sc_settings_stamp", 0);
   }
   async function boot() {
     if (IS_VIEW || !HOSTED) { proposals = LS.get(PKEY, []); return route(); }
@@ -1474,9 +1481,103 @@
       toast("Offline — working on this device until you're back online.");
     }
     route();
+    if (me) startSync();
   }
+  /* ---------- online sync: proposals + company settings ----------
+   * Everything still saves on the device first (works offline). In the background the app sends
+   * whatever changed since the last upload, then pulls what changed elsewhere. Newer edits win. */
+  let synced = {};            // id -> { h: fingerprint at last upload/download, o: ownerId }
+  let settingsStamp = 0;      // server time of the settings this device has
+  let syncTimer = null, settingsTimer = null, syncing = false, syncAgain = false, syncState = "idle";
+  const fp = (p) => { const c = Object.assign({}, p); delete c.updated; return JSON.stringify(c); };
+  function setSync(st) {
+    syncState = st;
+    const el = $("#syncBadge"); if (!el) return;
+    const map = { idle: ["All changes saved", "ok"], saving: ["Saving…", "busy"], offline: ["Offline · saved on this device", "off"], error: ["Not synced · will retry", "off"] };
+    const [t, c] = map[st] || map.idle;
+    el.className = "sync " + c; el.textContent = t;
+  }
+  function queueSync(delay = 1200) {
+    if (!me || !HOSTED || IS_VIEW || mode === "client") return;
+    clearTimeout(syncTimer); setSync("saving");
+    syncTimer = setTimeout(syncNow, delay);
+  }
+  function queueSettingsPush() {
+    if (!me || me.role !== "owner" || !HOSTED) return;
+    clearTimeout(settingsTimer);
+    settingsTimer = setTimeout(async () => {
+      try {
+        const body = clone(settings); delete body.settingsPin;
+        const j = await api("/api/data/settings", { method: "PUT", body: JSON.stringify({ settings: body }) });
+        settingsStamp = j.updated; LS.set("sc_settings_stamp", settingsStamp);
+      } catch (e) { if (e.message !== "signed out") setSync(navigator.onLine ? "error" : "offline"); }
+    }, 1500);
+  }
+  async function syncNow() {
+    if (!me || !HOSTED || mode === "client") return;
+    if (syncing) { syncAgain = true; return; }
+    syncing = true; setSync("saving");
+    try {
+      // 1) push local changes and deletions
+      const now = Date.now(), outgoing = [];
+      proposals.forEach((p) => { if (!synced[p.id] || synced[p.id].h !== fp(p)) { if (!p.ownerId) p.ownerId = me.id; if (synced[p.id]) p.updated = Math.max(now, (+p.updated || 0)); outgoing.push(p); } });
+      const live = new Set(proposals.map((p) => p.id));
+      Object.keys(synced).forEach((id) => { if (!live.has(id)) outgoing.push({ id, deleted: true, updated: now, ownerId: synced[id].o }); });
+      for (let i = 0; i < outgoing.length; i += 50) {
+        const batch = outgoing.slice(i, i + 50);
+        const j = await api("/api/data/proposals", { method: "POST", body: JSON.stringify({ proposals: batch }) });
+        const ok = new Set(j.saved);
+        batch.forEach((p) => { if (!ok.has(p.id)) return; if (p.deleted) delete synced[p.id]; else synced[p.id] = { h: fp(p), o: p.ownerId }; });
+      }
+      // 2) pull everything this person should see
+      const data = await api("/api/data/sync");
+      if (data.settings && data.settings.updated > settingsStamp) {
+        const pin = settings.settingsPin;
+        settings = mergeDefaults(data.settings.settings); settings.settingsPin = pin;
+        LS.set("sc_settings", settings); settingsStamp = data.settings.updated; LS.set("sc_settings_stamp", settingsStamp);
+      } else if (!data.settings && me.role === "owner") queueSettingsPush(); // first time: share this device's settings with the team
+      const byId = new Map(proposals.map((p) => [p.id, p]));
+      let changedOpen = false, changedAny = false;
+      (data.proposals || []).forEach((sp) => {
+        const lp = byId.get(sp.id);
+        const localDirty = lp && (!synced[sp.id] || synced[sp.id].h !== fp(lp));
+        if (sp.deleted) {
+          if (lp && !(localDirty && (+lp.updated || 0) > sp.updated)) { proposals = proposals.filter((x) => x.id !== sp.id); changedAny = true; if (current && current.p === lp) changedOpen = true; }
+          delete synced[sp.id]; return;
+        }
+        if (!lp) { proposals.push(sp); synced[sp.id] = { h: fp(sp), o: sp.ownerId }; changedAny = true; return; }
+        if (localDirty && (+lp.updated || 0) >= (+sp.updated || 0)) return;          // ours is newer: next push sends it
+        if (fp(lp) !== fp(sp)) { Object.keys(lp).forEach((k) => delete lp[k]); Object.assign(lp, sp); changedAny = true; if (current && current.p === lp) changedOpen = true; }
+        synced[sp.id] = { h: fp(lp), o: lp.ownerId };
+      });
+      LS.set(PKEY, proposals); LS.set("sc_synced:" + me.id, synced);
+      setSync("idle");
+      if (changedAny) refreshAfterSync(changedOpen);
+    } catch (e) {
+      if (e.message !== "signed out") setSync(navigator.onLine ? "error" : "offline");
+    } finally {
+      syncing = false;
+      if (syncAgain) { syncAgain = false; queueSync(300); }
+    }
+  }
+  function refreshAfterSync(openChanged) {
+    const typing = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "") || $(".modal-back");
+    const h = location.hash;
+    if (h === "" || h === "#/" ) return renderPipeline();
+    if (current && !proposals.includes(current.p)) { toast("That proposal was deleted on another device."); return go("#/"); }
+    if (openChanged && !typing) { rerender(); toast("Updated with changes from another device."); }
+  }
+  function startSync() {
+    if (!HOSTED || IS_VIEW) return;
+    syncNow();
+    setInterval(() => { if (document.visibilityState === "visible") syncNow(); }, 60000);
+    window.addEventListener("online", () => syncNow());
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(); });
+  }
+
   async function signOut() {
     persistNow();
+    clearTimeout(syncTimer); try { await syncNow(); } catch (_) {}
     try { await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }); } catch (_) {}
     try { localStorage.removeItem("sc_me"); sessionStorage.removeItem("sc_unlocked"); } catch (_) {}
     location.replace("/login");
@@ -1593,7 +1694,7 @@
     const p = current && current.p;
     if (act === "move") {
       const id = el.dataset.id, v = el.value, pr = findP(id);
-      if (v === "__dup") { const d = clone(pr); d.id = uid(); d.order = orderNo(); d.status = "draft"; d.signedAt = null; d.sigs = {}; d.initials = {}; d.created = d.updated = Date.now(); d.history = [{ t: Date.now(), e: "Duplicated from " + pr.order }]; proposals.unshift(d); persistNow(); return renderPipeline(); }
+      if (v === "__dup") { const d = clone(pr); d.id = uid(); d.ownerId = me ? me.id : undefined; d.order = orderNo(); d.status = "draft"; d.signedAt = null; d.sigs = {}; d.initials = {}; d.created = d.updated = Date.now(); d.history = [{ t: Date.now(), e: "Duplicated from " + pr.order }]; proposals.unshift(d); persistNow(); return renderPipeline(); }
       if (v === "__del") { confirmBox(`Delete the proposal for ${pr.customer.name || "this homeowner"}?`, "Delete").then((ok) => { if (ok) { proposals = proposals.filter((x) => x.id !== id); persistNow(); } renderPipeline(); }); return; }
       pr.status = v; log(pr, "Moved to " + v); pr.updated = Date.now(); persistNow(); return renderPipeline();
     }
@@ -1685,6 +1786,7 @@
       }
       case "unlock": if ($("#pin").value === String(settings.settingsPin)) { unlocked = true; sessionStorage.setItem("sc_unlocked", "1"); renderSettings(); } else toast("Wrong PIN", "bad"); return;
       case "signout": return signOut();
+      case "pipe-scope": pipeScope = a.dataset.k; return renderPipeline();
       case "team-add": {
         const pw = newPassword();
         return teamForm("Add a team member", `

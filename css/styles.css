@@ -674,3 +674,13 @@ body.login-page { min-height: 100vh; background: var(--navy-950); color: #e7f2fc
 .login-card { padding-top: 30px; }
 
 .login-foot a { color: #7fd4ff; }
+
+/* ---------- online sync badge ---------- */
+.sync { font-size: 12px; font-weight: 600; color: #8aa3bd; display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; white-space: nowrap; }
+.sync:empty { display: none; }
+.sync::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.sync.ok { color: #5fd3a0; }
+.sync.busy { color: var(--cyan); }
+.sync.off { color: #f0b35a; }
+.seg.scope { margin: 0; }
+@media (max-width: 760px) { .sync { font-size: 0; gap: 0; } .sync::before { width: 10px; height: 10px; } }

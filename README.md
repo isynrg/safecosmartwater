@@ -52,6 +52,15 @@ The rep tool requires a team sign-in. Homeowner links (`/view`) stay public.
 - Accounts and the sign-in sheet are stored in the project's private Vercel Blob store. Sessions last 12 hours, or 30 days with "keep me signed in".
 - Pricing and red lines (`js/pricing.js`) are only served to signed-in team members.
 
+## Online sync
+
+Proposals and company settings save on the device first (so the app works offline), then sync online in the background to the project's private Vercel Blob store:
+
+- `data/proposals/<userId>.json` — each team member's proposals. Owners see the whole team's pipeline (with a Whole team / My deals switch); reps see their own.
+- `data/settings.json` — products, pricing, red lines, financing and company info. Owners' changes reach every rep's device.
+- Newer edits win when the same proposal is changed on two devices. Deletions sync too.
+- The top bar shows **All changes saved**, **Saving…** or **Offline · saved on this device**. Sync runs on changes, every minute, when the app comes back into view, and when the connection returns.
+
 ## Where data lives
 
 Proposals and settings are saved **in each device's browser** (localStorage). Nothing is sent to a server. A shared link carries its proposal inside the link itself. To move data between devices, use Backup / Restore. The settings PIN keeps reps out of pricing on a shared tablet. It is not real security.
