@@ -310,3 +310,9 @@ button, input, textarea { font: inherit; color: inherit; }
   .step { scroll-snap-align: start; }
   .statement__text .w { opacity: 1; }
 }
+
+/* Local SEO links */
+.area__cities { margin-top: 32px; font-size: 15px; color: #d2d2d7; }
+.area__cities a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.tile__copy .tile__link + .tile__link { margin-left: 18px; }
+.nav .btn--small { white-space: nowrap; }
