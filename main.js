@@ -35,7 +35,7 @@
     nav.classList.remove("is-open");
     toggle.setAttribute("aria-expanded", "false");
   }));
-  const darkSections = $$(".hero, .statement, .zoom, .section--dark, .area");
+  const darkSections = $$(".hero, .statement, .results, .zoom, .section--dark, .area");
   let lastY = window.scrollY;
   const progressBar = $(".progress span");
 
@@ -196,6 +196,25 @@
       });
     });
   }
+
+  // ---- Count-up numbers ([data-countup]) --------------------------------------------
+  $$("[data-countup]").forEach((el) => {
+    const target = parseFloat(el.dataset.countup);
+    const dec = +(el.dataset.decimals || 0);
+    if (reduced || !("IntersectionObserver" in window)) { el.textContent = target.toFixed(dec); return; }
+    const io = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const tick = (t) => {
+        const k = clamp((t - t0) / 1800);
+        el.textContent = (target * (1 - Math.pow(1 - k, 4))).toFixed(dec);
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { threshold: 0.6 });
+    io.observe(el);
+  });
 
   // ---- Partner buttons preselect form interest ------------------------------------
   $$("[data-interest]").forEach((b) => b.addEventListener("click", () => {
@@ -465,7 +484,7 @@
     const height = 3.2 + smoothP * 3.5 - pointer.y * 0.4;
     camera.position.set(Math.sin(ang) * radius, height, Math.cos(ang) * radius);
     // Early on, aim the camera above the house so it sits in the lower part of the frame, under the headline
-    camera.lookAt(0, 1.1 + (1 - smoothP) * (narrow ? 5.2 : 3.4), 0);
+    camera.lookAt(0, 1.1 + (1 - smoothP) * (narrow ? 6.2 : 5.2), 0);
 
     world.position.y = 0;
     world.rotation.y = t * 0.05;

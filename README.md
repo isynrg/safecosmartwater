@@ -1,4 +1,4 @@
-# SafeCo Pro — website (safecopro.com)
+# SafeCo Servicing — website (safecopro.com)
 
 Static site (no build step). Open `index.html` or deploy the folder to any static host (Vercel, Netlify, GitHub Pages).
 
