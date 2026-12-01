@@ -1,10 +1,10 @@
 /* Safeco Pro — interactions, scroll effects and 3D hero */
 (() => {
   // ---- Config -------------------------------------------------------------
-  // Set FORM_ENDPOINT to a form backend (Formspree, Basin, your CRM webhook…)
-  // to receive submissions as JSON. Until then, the form opens an email draft.
-  const FORM_ENDPOINT = "";
-  const CONTACT_EMAIL = "info@safecopro.com";
+  // Leads go to /api/lead, which forwards them to GoHighLevel (see api/lead.js).
+  // If that ever fails, the form falls back to an email draft to CONTACT_EMAIL.
+  const FORM_ENDPOINT = "/api/lead";
+  const CONTACT_EMAIL = "service@safecopro.com";
 
   const doc = document.documentElement;
   doc.classList.add("js");
@@ -216,24 +216,29 @@
     });
     if (!ok) { status.textContent = "Please add your name and a valid email."; return; }
     const data = Object.fromEntries(new FormData(form));
-    if (FORM_ENDPOINT) {
-      status.textContent = "Sending…";
-      try {
-        const res = await fetch(FORM_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(data),
-        });
-        if (!res.ok) throw new Error(res.status);
-        form.reset();
-        status.textContent = "Thanks — we'll be in touch within one business day.";
-      } catch {
-        status.textContent = `Something went wrong. Email us at ${CONTACT_EMAIL}.`;
-      }
+    data.source = "safecopro-website";
+    data.page = location.href;
+    const btn = $("button[type=submit]", form);
+    btn.disabled = true;
+    status.textContent = "Sending…";
+    let sent = false;
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(data),
+      });
+      sent = res.ok;
+    } catch { sent = false; }
+    btn.disabled = false;
+    if (sent) {
+      form.reset();
+      status.textContent = "Thanks — we'll be in touch within one business day.";
     } else {
+      // CRM unreachable: hand the visitor an email draft so the lead isn't lost.
       const body = `Interest: ${data.interest}\nName: ${data.name}\nPhone: ${data.phone || "-"}\nEmail: ${data.email}\n\n${data.message || ""}`;
       window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Website inquiry — ${data.interest}`)}&body=${encodeURIComponent(body)}`;
-      status.textContent = "Opening your email app…";
+      status.innerHTML = `Opening your email app… or email us at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.`;
     }
   });
 

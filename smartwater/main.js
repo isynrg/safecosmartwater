@@ -5,9 +5,8 @@
   "use strict";
 
   // ---- CONFIG -------------------------------------------------------------
-  // Paste your CRM / form webhook URL here (e.g. Zapier, Make, HubSpot, GoHighLevel).
-  // Leads are POSTed as JSON. Leave empty to show the confirmation + call prompt only.
-  const LEAD_ENDPOINT = window.SAFECO_LEAD_ENDPOINT || "";
+  // Leads go to /api/lead on safecopro.com, which forwards them to GoHighLevel.
+  const LEAD_ENDPOINT = window.SAFECO_LEAD_ENDPOINT || "/api/lead";
   const EWG_SEARCH = (zip) => `https://www.ewg.org/tapwater/search-results.php?zip5=${zip}&searchtype=zip`;
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
