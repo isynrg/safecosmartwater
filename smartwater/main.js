@@ -215,7 +215,8 @@
 
   // ---- BOOKING FORM -------------------------------------------------------
   const form = $("#bookForm");
-  form.addEventListener("submit", async (e) => {
+  // Booking now uses the hosted GoHighLevel form; this only runs if the site's own form returns.
+  if (form && form.tagName === "FORM") form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
     let ok = true;

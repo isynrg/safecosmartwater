@@ -467,6 +467,8 @@ p { margin: 0; }
 .pill input:checked + span { background: var(--ink); color: var(--white); border-color: var(--ink); }
 .pill input:focus-visible + span { box-shadow: 0 0 0 3px rgba(58,214,224,.5); }
 .form__legal { font-size: .7rem; color: var(--muted); line-height: 1.45; }
+.form--embed { display: block; }
+.form__embed { min-height: 460px; margin: 6px 0 10px; }
 .form__done { position: absolute; inset: 0; background: var(--white); border-radius: 26px; display: grid; place-content: center; justify-items: center; text-align: center; gap: 12px; padding: 30px; animation: panelIn .6s var(--ease); }
 .form__done[hidden] { display: none; }
 .form__done svg { width: 64px; fill: var(--aqua); }

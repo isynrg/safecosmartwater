@@ -205,8 +205,10 @@
 
   // ---- Contact form ------------------------------------------------------------
   const form = $("#contact-form");
-  const status = $(".form__status", form);
-  form.addEventListener("submit", async (e) => {
+  const status = form && $(".form__status", form);
+  // The contact form is now the hosted GoHighLevel form; this handler only runs
+  // if the site's own <form id="contact-form"> is ever restored.
+  if (form && form.tagName === "FORM") form.addEventListener("submit", async (e) => {
     e.preventDefault();
     let ok = true;
     $$("[required]", form).forEach((f) => {

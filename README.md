@@ -13,5 +13,5 @@ Static site (no build step). Open `index.html` or deploy the folder to any stati
 FloQuote (the proposal app on floquote.pro) lives on a different branch and Vercel project; this site never deploys there.
 
 ## Before launch
-- **Leads → GoHighLevel:** both forms POST to `/api/lead` (`api/lead.js`), which forwards to a GoHighLevel Inbound Webhook. Set the Vercel env var `GHL_WEBHOOK_URL` on the `safecopro` project. If it fails, the main form falls back to an email draft to service@safecopro.com.
+- **Leads → GoHighLevel:** the contact form (`/`) and the SmartWater booking form (`/smartwater`) are an Agency Autopilot hosted form (id `68e1a20b05da4e`) that delivers to the HighLevel sub-account *Safeco Servicing LLC*. `api/lead.js` is an alternative path (GoHighLevel Inbound Webhook via the `GHL_WEBHOOK_URL` env var) kept for when the site's own styled forms come back.
 - Add phone number / address / license numbers to the footer if wanted.

@@ -252,6 +252,10 @@ button, input, textarea { font: inherit; color: inherit; }
 .field input:focus + span, .field input:not(:placeholder-shown) + span,
 .field textarea:focus + span, .field textarea:not(:placeholder-shown) + span { top: 7px; font-size: 12px; }
 .field.is-invalid input { border-color: #e30000; }
+.form--embed { display: block; }
+.form__embed { min-height: 420px; }
+.form__note { margin-top: 14px; font-size: 13px; color: var(--ink-2); text-align: center; }
+.form__note a { color: var(--accent); }
 .form__status { font-size: 14px; color: var(--ink-2); min-height: 1.2em; text-align: center; }
 
 /* Footer */
