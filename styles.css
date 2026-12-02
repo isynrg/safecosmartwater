@@ -84,7 +84,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .brand__mark { width: 26px; height: 26px; object-fit: contain; }
 .nav__links { display: flex; gap: 28px; margin-left: auto; font-size: 13px; }
 .nav__phone { font-size: 13px; font-weight: 600; opacity: .9; white-space: nowrap; }
-.nav__links a { opacity: .8; transition: opacity .2s; }
+.nav__links a { opacity: .8; transition: opacity .2s; white-space: nowrap; }
 .nav__links a:hover { opacity: 1; }
 .nav__toggle { display: none; background: none; border: 0; width: 32px; height: 32px; position: relative; cursor: pointer; }
 .nav__toggle span { position: absolute; left: 7px; right: 7px; height: 1.5px; background: currentColor; transition: transform .3s var(--ease); }
@@ -283,6 +283,17 @@ button, input, textarea { font: inherit; color: inherit; }
 .pillar h3 { font-size: 26px; letter-spacing: -0.025em; margin-bottom: 10px; }
 .pillar p { color: #a1a1a6; font-size: 17px; }
 @media (max-width: 900px) { .pillars { grid-template-columns: 1fr; } }
+
+
+/* ---------- Install showcase ---------- */
+.showcase { border-radius: var(--radius); overflow: hidden; background: #fff; box-shadow: 0 40px 80px -40px rgba(0,0,0,.35), 0 0 0 1px var(--line); }
+.showcase__bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; background: #f2f2f4; border-bottom: 1px solid var(--line); }
+.showcase__bar span { width: 11px; height: 11px; border-radius: 50%; background: #d1d1d6; }
+.showcase__bar em { flex: 1; text-align: center; font-style: normal; font-size: 12px; color: var(--ink-2); background: #fff; padding: 4px 12px; border-radius: 8px; margin: 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.showcase__bar a { font-size: 13px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.showcase__frame { display: block; width: 100%; height: min(820px, 80vh); border: 0; background: #fff; }
+.showcase__cta { text-align: center; margin-top: 28px; }
+@media (max-width: 520px) { .showcase__frame { height: 72vh; } .showcase__bar em { display: none; } .showcase__bar a { margin-left: auto; } }
 
 /* Reveal defaults (JS enhances) */
 .js .reveal { opacity: 0; transform: translateY(40px); }
