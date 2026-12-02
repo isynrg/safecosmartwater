@@ -142,10 +142,13 @@
     if (!o) return { items: 0, add: 0, equipment: 0, install: 0, tax: 0, total: 0 };
     const items = o.items.reduce((a, i) => a + (+i.price || 0), 0);
     const add = (o.addons || []).reduce((a, id) => { const ad = (s.addons || []).find((x) => x.id === id); return a + (ad ? +ad.price : 0); }, 0);
-    const equipment = items + add;
+    const customs = (o.custom || []).filter((c) => +c.amount);
+    const custom = customs.reduce((a, c) => a + (+c.amount || 0), 0);
+    const customTaxable = customs.filter((c) => c.taxable !== false).reduce((a, c) => a + (+c.amount || 0), 0);
+    const equipment = items + add + custom;
     const install = +p.installFee || 0;
-    const tax = Math.round(equipment * (+s.taxRate || 0)) / 100;
-    return { items, add, equipment, install, tax, total: equipment + install + tax };
+    const tax = Math.max(0, Math.round((items + add + customTaxable) * (+s.taxRate || 0)) / 100);
+    return { items, add, custom, equipment, install, tax, total: equipment + install + tax };
   }
   const chosenOpt = (p) => p.options[p.chosen] || p.options.find((o) => o.recommended) || p.options[0];
   const includesOf = (o) => new Set((o ? o.items : []).flatMap((i) => i.includes || []));
@@ -888,6 +891,16 @@
               <button class="icon-btn" data-act="item-del" data-k="${k}" aria-label="Remove">${ic("x")}</button>
               <div class="redline" data-live="redline" data-o="${buildTab}" data-k="${k}">${redlineMsg(p, { dataset: { o: buildTab, k } })}</div>
             </div>`).join("") : `<p class="muted">No products yet — add one from the catalog.</p>`}
+            <div class="customs">
+              <div class="customs-head"><b>Custom amounts</b><small class="muted">Extra work, or a negative number for a discount</small></div>
+              ${(o.custom || []).map((c, k) => `<div class="custom-row">
+                <input class="c-name" value="${esc(c.name)}" placeholder="e.g. Extra plumbing run, Veteran discount" data-bind="options.${buildTab}.custom.${k}.name" aria-label="Custom amount description">
+                <label class="price-in">$<input type="number" step="1" value="${c.amount == null ? "" : c.amount}" data-bind="options.${buildTab}.custom.${k}.amount" data-num="1" data-custom-amt="${buildTab}.${k}" placeholder="0" aria-label="Custom amount"></label>
+                <button class="icon-btn" data-act="custom-x" data-k="${k}" aria-label="Take off this custom amount">${ic("x")}</button>
+                <label class="check small c-tax"><input type="checkbox" ${c.taxable !== false ? "checked" : ""} data-bind="options.${buildTab}.custom.${k}.taxable"> Taxable</label>
+              </div>`).join("")}
+              <button class="btn ghost sm" data-act="custom-add">${ic("plus")} Add custom amount</button>
+            </div>
             <div class="fgrid mt">
               <label class="field"><span>Installation (agreement line)</span><input type="number" min="0" value="${p.installFee || 0}" data-bind="installFee" data-num="1"></label>
             </div>
@@ -907,6 +920,7 @@
     return `<div class="totals">
       <div><span>Equipment</span><b>${money(t.items)}</b></div>
       ${t.add ? `<div><span>Add-ons</span><b>${money(t.add)}</b></div>` : ""}
+      ${(o.custom || []).filter((c) => +c.amount).map((c) => `<div><span>${esc(c.name || (+c.amount < 0 ? "Discount" : "Custom amount"))}</span><b class="${+c.amount < 0 ? "disc" : ""}">${money(+c.amount)}</b></div>`).join("")}
       ${t.install ? `<div><span>Installation</span><b>${money(t.install)}</b></div>` : ""}
       <div><span>Sales tax (${S(p).taxRate}%)</span><b>${money(t.tax, 2)}</b></div>
       <div class="grand"><span>${o.items.length} product${o.items.length === 1 ? "" : "s"} selected</span><b>${money(fromMonthly(p, o))}/mo</b><small>${money(t.total)} total</small></div></div>`;
@@ -935,6 +949,7 @@
             <div class="opt-price"><b>${money(fromMonthly(p, o))}</b><span>/mo with financing</span></div>
             <div class="muted">or ${money(t.total)} total</div>
             <ul class="opt-items">${o.items.map((it) => `<li><b>${esc(it.name)}</b>${(it.bullets || []).slice(0, 2).map((b) => `<small>${esc(b)}</small>`).join("")}</li>`).join("")}
+              ${(o.custom || []).filter((c) => +c.amount).map((c) => `<li class="${+c.amount < 0 ? "disc" : ""}"><small>${+c.amount < 0 ? "" : "+ "}${esc(c.name || (+c.amount < 0 ? "Discount" : "Custom amount"))} ${money(+c.amount)}</small></li>`).join("")}
               ${(o.addons || []).map((id) => { const a = (S(p).addons || []).find((x) => x.id === id); return a ? `<li><small>+ ${esc(a.name)}</small></li>` : ""; }).join("")}</ul>
             <ul class="feat">${FEATURES.map((f) => { const has = f.inc === "*" || inc.has(f.inc); return `<li class="${has ? "y" : "n"}">${ic(has ? "check" : "x")}${esc(f.label)}</li>`; }).join("")}</ul>
             <button class="btn block ${on ? "good" : o.recommended ? "" : "ghost"}" data-act="choose" data-i="${i}">${on ? ic("check") + " Selected" : "Choose " + esc(o.label)}</button>
@@ -1255,7 +1270,7 @@
           </div>
           <div class="d-row">
             <div class="d-box grow2"><h5>SCOPE OF WORK</h5><p>SafeCo SmartWater Systems will furnish all materials and labor to install the equipment listed above. Work to include standard installation as outlined below. Any additional work will require a written change order.</p>
-              <p class="d-items"><b>${esc(F.o.label)} · ${esc(F.o.name)}:</b> ${F.o.items.map((i) => esc(i.name)).join(", ")}${(F.o.addons || []).map((id) => { const a = (S(p).addons || []).find((x) => x.id === id); return a ? ", " + esc(a.name) : ""; }).join("")}</p></div>
+              <p class="d-items"><b>${esc(F.o.label)} · ${esc(F.o.name)}:</b> ${F.o.items.map((i) => esc(i.name)).join(", ")}${(F.o.addons || []).map((id) => { const a = (S(p).addons || []).find((x) => x.id === id); return a ? ", " + esc(a.name) : ""; }).join("")}${(F.o.custom || []).filter((c) => +c.amount).map((c) => ", " + esc(c.name || (+c.amount < 0 ? "Discount" : "Custom amount")) + " (" + money(+c.amount, 2) + ")").join("")}</p></div>
             <div class="d-box"><h5>INVESTMENT SUMMARY</h5>
               <div class="d-money"><span>Equipment:</span>${val(money(F.t.equipment, 2))}</div><div class="d-money"><span>Installation:</span>${val(money(F.t.install, 2))}</div>
               <div class="d-money"><span>Sales Tax (if applicable):</span>${val(money(F.t.tax, 2))}</div><div class="d-money total"><span>TOTAL INVESTMENT:</span>${val(money(F.t.total, 2))}</div>
@@ -1688,6 +1703,18 @@
       if (+it.price < +it.redLine) { it.price = +it.redLine; el.value = it.redLine; toast(`Price can't go below the ${money(it.redLine)} red line`, "bad"); }
       updateLive(p); persist(p); return;
     }
+    if (el.dataset.customAmt && current) {
+      const p = current.p, [oi, k] = el.dataset.customAmt.split(".").map(Number), o = p.options[oi], c = o.custom[k];
+      const floor = o.items.reduce((a, i) => a + (+i.redLine || 0), 0);
+      const items = o.items.reduce((a, i) => a + (+i.price || 0), 0);
+      const others = o.custom.reduce((a, x, j) => a + (j === k ? 0 : (+x.amount || 0)), 0);
+      if (floor && items + others + (+c.amount || 0) < floor) {
+        c.amount = Math.min(0, floor - items - others); el.value = c.amount;
+        toast(`That discount would go below the ${money(floor)} red line. Largest allowed: ${money(-c.amount)}.`, "bad");
+      }
+      persist(p); return rerender();
+    }
+    if (el.dataset.bind && current && /^options\.\d+\.custom\.\d+\.taxable$/.test(el.dataset.bind)) { persist(current.p); return updateLive(current.p); }
     if (el.dataset.bind && current && ["payment.down", "area.zip", "customer.co"].includes(el.dataset.bind) && current.step !== "customer") { persist(current.p); return rerender(); }
     if (el.dataset.bind && el.tagName === "SELECT" && current) { persist(current.p); if (el.dataset.bind === "status" || el.dataset.bind === "rep") renderTop(); return; }
     const act = el.dataset.actChange; if (!act) return;
@@ -1749,6 +1776,8 @@
         persist(p); return rerender();
       }
       case "item-del": p.options[buildTab].items.splice(+a.dataset.k, 1); persist(p); return rerender();
+      case "custom-add": { const o = p.options[buildTab]; (o.custom = o.custom || []).push({ id: uid(), name: "", amount: null, taxable: true }); persist(p); rerender(); const ins = $$(".custom-row .c-name"); if (ins.length) ins[ins.length - 1].focus(); return; }
+      case "custom-x": p.options[buildTab].custom.splice(+a.dataset.k, 1); persist(p); return rerender();
       case "choose": p.chosen = +a.dataset.i; log(p, `Chose ${p.options[p.chosen].label}`); persist(p); return rerender();
       case "plan": p.payment.method = "finance"; p.payment.planId = a.dataset.id; persist(p); return rerender();
       case "plan-full": p.payment.method = "full"; persist(p); return rerender();

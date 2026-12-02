@@ -684,3 +684,14 @@ body.login-page { min-height: 100vh; background: var(--navy-950); color: #e7f2fc
 .sync.off { color: #f0b35a; }
 .seg.scope { margin: 0; }
 @media (max-width: 760px) { .sync { font-size: 0; gap: 0; } .sync::before { width: 10px; height: 10px; } }
+
+/* ---------- custom amounts ---------- */
+.customs { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); display: grid; gap: 8px; }
+.customs-head { display: flex; flex-direction: column; }
+.customs-head small { font-size: 12px; }
+.custom-row { display: grid; grid-template-columns: 1fr 130px 36px; gap: 8px; align-items: center; }
+.custom-row .c-name { min-height: 40px; padding: 8px 10px; }
+.custom-row .c-tax { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+.custom-row .c-tax input { width: 16px; height: 16px; }
+.customs .btn { justify-self: start; }
+.totals b.disc, .opt-items li.disc small { color: var(--good); font-weight: 700; }
