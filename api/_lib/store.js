@@ -5,15 +5,23 @@
  * Deleted proposals are kept as small tombstones { id, deleted: true, updated } so every device learns about it.
  * Writes use the blob's ETag (ifMatch) so simultaneous saves retry instead of overwriting each other.
  */
-const { put, get, list } = require("@vercel/blob");
+const { put, get, head, list } = require("@vercel/blob");
+const notFound = (e) => e && /not.?found/i.test(String(e.name || e.message));
 
+/* Read a file plus the version tag that conditional saves (ifMatch) compare against.
+ * The tag must come from head(): the download response's ETag header is a different value,
+ * and using it made every conditional save fail. head() runs first, so if the file changes
+ * between the two calls the save is refused and retried rather than overwriting newer data. */
 async function readWithTag(path, fallback) {
+  let etag = null;
+  try { etag = (await head(path)).etag || null; }
+  catch (e) { if (notFound(e)) return { data: fallback, etag: null }; throw e; }
   try {
     const r = await get(path, { access: "private", useCache: false });
     if (!r || !r.stream) return { data: fallback, etag: null };
-    return { data: JSON.parse(await new Response(r.stream).text()), etag: (r.blob && r.blob.etag) || null };
+    return { data: JSON.parse(await new Response(r.stream).text()), etag };
   } catch (e) {
-    if (e && /not.?found/i.test(String(e.name || e.message))) return { data: fallback, etag: null };
+    if (notFound(e)) return { data: fallback, etag: null };
     throw e;
   }
 }
@@ -26,12 +34,18 @@ const isConflict = (e) => e && /precondition/i.test(String(e.name || e.message |
 
 /* read-modify-write with retries when another device saved in between */
 async function update(path, fallback, change) {
-  for (let attempt = 0; attempt < 5; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     const { data, etag } = await readWithTag(path, fallback);
     const next = change(data);
     try { await write(path, next, etag); return next; }
-    catch (e) { if (!isConflict(e) || attempt === 4) throw e; await new Promise((r) => setTimeout(r, 80 + Math.random() * 200)); }
+    catch (e) { if (!isConflict(e)) throw e; await new Promise((r) => setTimeout(r, 80 + Math.random() * 200)); }
   }
+  // Safety net: never lose a save to the version check. Re-read, merge again, and save.
+  console.warn("store: conditional save kept conflicting, saving after a fresh merge", path);
+  const { data } = await readWithTag(path, fallback);
+  const next = change(data);
+  await write(path, next, null);
+  return next;
 }
 
 const SETTINGS = "data/settings.json";
@@ -61,6 +75,7 @@ async function allProposals() {
 async function mergeProposals(ownerId, incoming) {
   const kept = [];
   await update(userFile(ownerId), { items: {} }, (doc) => {
+    kept.length = 0; // this can run again on a retry; report only the final save
     doc.items = doc.items || {};
     incoming.forEach((p) => {
       const cur = doc.items[p.id];
