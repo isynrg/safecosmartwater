@@ -278,190 +278,287 @@
     }
   });
 
+  (() => {
   // =====================================================================
-  //  3D HERO — a glass house with HVAC, attic fan, insulation & water
+  //  3D HERO — a living particle house
+  //  Thousands of glowing particles swirl in from a vortex and assemble a
+  //  home. Inside it, colored streams show the systems Safeco installs:
+  //  cool air (HVAC), water (SmartWater) and sunlight feeding the solar
+  //  attic fan. Mouse pushes particles away; scrolling flies you inside.
   // =====================================================================
   const canvas = $("#scene");
   if (typeof THREE === "undefined") { doc.classList.add("no-webgl"); return; }
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "high-performance" });
   } catch {
     doc.classList.add("no-webgl");
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.outputEncoding = THREE.sRGBEncoding;
+  const DPR = Math.min(window.devicePixelRatio, 2);
+  renderer.setPixelRatio(DPR);
+  renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x000000, 14, 34);
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 120);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const isSmall = window.innerWidth < 700;
+  const DENSITY = isSmall ? 0.6 : 1; // fewer particles on phones
 
-  // Lights
-  scene.add(new THREE.HemisphereLight(0xbfd9ff, 0x080810, 0.7));
-  const key = new THREE.DirectionalLight(0xffffff, 1.1);
-  key.position.set(6, 10, 8);
-  scene.add(key);
-  const blue = new THREE.PointLight(0x2ec5ff, 2.2, 18);
-  blue.position.set(-4, 2, 3);
-  scene.add(blue);
-  const violet = new THREE.PointLight(0x6a5cff, 1.6, 18);
-  violet.position.set(5, 3, -3);
-  scene.add(violet);
+  // ---------- Shared glowing-point shader ----------
+  const pointVert = `
+    attribute vec3 aStart;
+    attribute vec3 aColor;
+    attribute float aSize;
+    attribute float aRand;
+    uniform float uTime;
+    uniform float uAssemble;
+    uniform float uPR;
+    uniform vec3 uMouse;
+    uniform float uMouseOn;
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+      // Each particle starts in a rotating vortex and flies to its spot on the house
+      float a = uTime * 0.25 + aRand * 0.6;
+      mat2 rot = mat2(cos(a), -sin(a), sin(a), cos(a));
+      vec3 s = aStart;
+      s.xz = rot * s.xz;
+      float t = clamp((uAssemble - aRand * 0.38) / 0.62, 0.0, 1.0);
+      t = t * t * (3.0 - 2.0 * t);
+      vec3 p = mix(s, position, t);
+      // Breathing shimmer
+      p += 0.018 * vec3(sin(uTime * 1.7 + aRand * 41.0), cos(uTime * 1.3 + aRand * 23.0), sin(uTime * 1.1 + aRand * 17.0)) * t;
+      // Mouse pushes particles aside
+      vec2 d = p.xz - uMouse.xz;
+      float dist = length(d) + 0.0001;
+      float push = (1.0 - smoothstep(0.0, 1.7, dist)) * 0.55 * uMouseOn * t;
+      p.xz += d / dist * push;
+      p.y += push * 0.35;
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = min(aSize * uPR * (64.0 / -mv.z), 22.0 * uPR);
+      vColor = aColor;
+      vAlpha = mix(0.55, 1.0, t) * smoothstep(60.0, 8.0, -mv.z) * smoothstep(0.05, 0.9, -mv.z);
+    }`;
+  const pointFrag = `
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+      float d = length(gl_PointCoord - 0.5);
+      float glow = smoothstep(0.5, 0.0, d);
+      glow = pow(glow, 1.6);
+      if (glow < 0.01) discard;
+      gl_FragColor = vec4(vColor * glow, glow * vAlpha);
+    }`;
+  const uniforms = {
+    uTime: { value: 0 },
+    uAssemble: { value: reduced ? 1 : 0 },
+    uPR: { value: DPR },
+    uMouse: { value: new THREE.Vector3(99, 0, 99) },
+    uMouseOn: { value: 0 },
+  };
+  const makeMat = () => new THREE.ShaderMaterial({
+    uniforms, vertexShader: pointVert, fragmentShader: pointFrag,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
 
+  // ---------- Build the house out of points ----------
+  const pts = [], cols = [], sizes = [];
+  const C = (hex) => new THREE.Color(hex);
+  const cEdge = C(0xcfefff), cFace = C(0x2a7bff), cRoof = C(0x7a6bff), cGlass = C(0x56e0ff), cWarm = C(0xffc979);
+  const push = (x, y, z, col, size) => { pts.push(x, y, z); cols.push(col.r, col.g, col.b); sizes.push(size); };
+  const line = (a, b, per, col, size) => {
+    const n = Math.max(2, Math.round(a.distanceTo(b) * per * DENSITY));
+    for (let i = 0; i <= n; i++) {
+      const v = a.clone().lerp(b, i / n);
+      push(v.x + rand(-0.01, 0.01), v.y + rand(-0.01, 0.01), v.z + rand(-0.01, 0.01), col, size);
+    }
+  };
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const W = 2, D = 1.5, H = 2.4, R = 4.0, O = 0.25; // half-width, half-depth, wall height, ridge, overhang
+
+  // Walls: bright edges
+  const corners = [V(-W, 0, -D), V(W, 0, -D), V(W, 0, D), V(-W, 0, D)];
+  for (let i = 0; i < 4; i++) {
+    const a = corners[i], b = corners[(i + 1) % 4];
+    line(a, b, 30, cEdge, 1.4);
+    line(V(a.x, H, a.z), V(b.x, H, b.z), 30, cEdge, 1.4);
+    line(a, V(a.x, H, a.z), 30, cEdge, 1.4);
+  }
+  // Roof: gables, ridge, eaves
+  [-1, 1].forEach((s) => {
+    line(V(-W - O, H - 0.15, s * (D + O)), V(-W - O, R, 0), 32, cEdge, 1.5);
+    line(V(W + O, H - 0.15, s * (D + O)), V(W + O, R, 0), 32, cEdge, 1.5);
+    line(V(-W - O, H - 0.15, s * (D + O)), V(W + O, H - 0.15, s * (D + O)), 32, cEdge, 1.4);
+  });
+  line(V(-W - O, R, 0), V(W + O, R, 0), 34, cEdge, 1.7);
+  // Faces: sparse shimmering fill
+  const fill = (n, fn) => { for (let i = 0; i < n * DENSITY; i++) fn(); };
+  fill(900, () => { // walls
+    const side = Math.floor(Math.random() * 4), y = Math.random() * H;
+    if (side < 2) push(rand(-W, W), y, side ? D : -D, cFace, rand(0.6, 1.1));
+    else push(side === 2 ? W : -W, y, rand(-D, D), cFace, rand(0.6, 1.1));
+  });
+  fill(1300, () => { // roof planes
+    const s = Math.random() < 0.5 ? -1 : 1, u = Math.random();
+    const z = s * (D + O) * (1 - u), y = (H - 0.15) + (R - H + 0.15) * u;
+    push(rand(-W - O, W + O), y, z, cRoof.clone().lerp(cEdge, u * 0.3), rand(0.7, 1.2));
+  });
+  fill(380, () => { // gable triangles
+    const s = Math.random() < 0.5 ? -1 : 1, u = Math.random(), zz = rand(-1, 1) * (D + O) * (1 - u);
+    push(s * (W + O), (H - 0.15) + (R - H + 0.15) * u, zz, cRoof, rand(0.6, 1));
+  });
+  // Front windows and door (glowing warm, lived-in)
+  const rect = (cx, cy, w, h, z, col) => {
+    line(V(cx - w, cy - h, z), V(cx + w, cy - h, z), 40, col, 1.5);
+    line(V(cx - w, cy + h, z), V(cx + w, cy + h, z), 40, col, 1.5);
+    line(V(cx - w, cy - h, z), V(cx - w, cy + h, z), 40, col, 1.5);
+    line(V(cx + w, cy - h, z), V(cx + w, cy + h, z), 40, col, 1.5);
+    fill(70, () => push(cx + rand(-w, w), cy + rand(-h, h), z, cWarm, rand(0.5, 0.9)));
+  };
+  rect(-1.15, 1.45, 0.42, 0.36, D + 0.01, cGlass);
+  rect(1.15, 1.45, 0.42, 0.36, D + 0.01, cGlass);
+  rect(0, 0.68, 0.3, 0.66, D + 0.01, cWarm);
+  // HVAC condenser beside the house
+  const cx = 3.25, cz = 0.7, cw = 0.48, ch = 1.0, cd = 0.4;
+  [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz], i, arr) => {
+    const [nx, nz] = arr[(i + 1) % 4];
+    line(V(cx + sx * cw, 0, cz + sz * cd), V(cx + nx * cw, 0, cz + nz * cd), 30, cEdge, 1.2);
+    line(V(cx + sx * cw, ch, cz + sz * cd), V(cx + nx * cw, ch, cz + nz * cd), 30, cEdge, 1.2);
+    line(V(cx + sx * cw, 0, cz + sz * cd), V(cx + sx * cw, ch, cz + sz * cd), 30, cEdge, 1.2);
+  });
+  // Insulation: a warm glowing blanket across the attic floor
+  fill(700, () => push(rand(-W, W), H + rand(0.02, 0.22), rand(-D, D), cWarm.clone().lerp(cEdge, 0.35), rand(0.5, 0.95)));
+
+  const N = pts.length / 3;
+  const starts = new Float32Array(N * 3), rands = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    // Vortex: a wide spiral galaxy around the house
+    const r = rand(3, 12), ang = Math.random() * Math.PI * 2, arm = r * 0.45;
+    starts[i * 3] = Math.cos(ang + arm) * r;
+    starts[i * 3 + 1] = 2 + rand(-1.5, 1.5) * (r / 6);
+    starts[i * 3 + 2] = Math.sin(ang + arm) * r;
+    rands[i] = Math.random();
+  }
+  const houseGeo = new THREE.BufferGeometry();
+  houseGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  houseGeo.setAttribute("aStart", new THREE.BufferAttribute(starts, 3));
+  houseGeo.setAttribute("aColor", new THREE.Float32BufferAttribute(cols, 3));
+  houseGeo.setAttribute("aSize", new THREE.Float32BufferAttribute(sizes, 1));
+  houseGeo.setAttribute("aRand", new THREE.BufferAttribute(rands, 1));
   const world = new THREE.Group();
   scene.add(world);
+  world.add(new THREE.Points(houseGeo, makeMat()));
 
-  const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x9fc9ff, metalness: 0.1, roughness: 0.08, transparent: true, opacity: 0.12,
-    clearcoat: 1, clearcoatRoughness: 0.1, side: THREE.DoubleSide, depthWrite: false,
+  // ---------- Rippling particle ground ----------
+  const groundVert = `
+    attribute float aRand;
+    uniform float uTime;
+    uniform float uAssemble;
+    uniform float uPR;
+    varying float vAlpha;
+    varying float vH;
+    void main() {
+      vec3 p = position;
+      float r = length(p.xz);
+      float wave = sin(r * 1.5 - uTime * 1.6) * 0.09 * exp(-r * 0.09);
+      p.y += wave;
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = 1.15 * uPR * (40.0 / -mv.z);
+      vH = wave * 6.0;
+      vAlpha = (1.0 - smoothstep(4.0, 13.0, r)) * smoothstep(0.0, 1.0, uAssemble * 1.4) * 0.85;
+    }`;
+  const groundFrag = `
+    varying float vAlpha;
+    varying float vH;
+    void main() {
+      float d = length(gl_PointCoord - 0.5);
+      float g = smoothstep(0.5, 0.0, d);
+      vec3 col = mix(vec3(0.10, 0.35, 0.95), vec3(0.35, 0.85, 1.0), clamp(vH + 0.5, 0.0, 1.0));
+      gl_FragColor = vec4(col * g, g * vAlpha);
+    }`;
+  const GS = isSmall ? 70 : 100, gpos = [];
+  for (let i = 0; i < GS; i++) for (let j = 0; j < GS; j++) {
+    const x = (i / (GS - 1) - 0.5) * 26, z = (j / (GS - 1) - 0.5) * 26;
+    if (Math.abs(x) < W + 0.1 && Math.abs(z) < D + 0.1) continue; // keep the floor clear under the house
+    gpos.push(x, 0, z);
+  }
+  const groundGeo = new THREE.BufferGeometry();
+  groundGeo.setAttribute("position", new THREE.Float32BufferAttribute(gpos, 3));
+  world.add(new THREE.Points(groundGeo, new THREE.ShaderMaterial({
+    uniforms, vertexShader: groundVert, fragmentShader: groundFrag,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  })));
+
+  // ---------- Systems: flowing colored streams (updated each frame) ----------
+  const flowVert = `
+    attribute vec3 aColor;
+    attribute float aSize;
+    uniform float uPR;
+    uniform float uFlow;
+    varying vec3 vColor;
+    varying float vAlpha;
+    void main() {
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * mv;
+      gl_PointSize = min(aSize * uPR * (64.0 / -mv.z), 18.0 * uPR);
+      vColor = aColor;
+      vAlpha = uFlow * smoothstep(0.05, 0.9, -mv.z);
+    }`;
+  const flowUniforms = { uPR: uniforms.uPR, uFlow: { value: reduced ? 1 : 0 } };
+  const flowMat = new THREE.ShaderMaterial({
+    uniforms: flowUniforms, vertexShader: flowVert, fragmentShader: pointFrag,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   });
-  const edgeMat = new THREE.LineBasicMaterial({ color: 0x7fd6ff, transparent: true, opacity: 0.85 });
-  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf2f3f5, roughness: 0.35, metalness: 0.15 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.5, metalness: 0.6 });
-
-  const withEdges = (geo, mat = glassMat) => {
-    const g = new THREE.Group();
-    g.add(new THREE.Mesh(geo, mat));
-    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat));
-    return g;
+  const makeFlow = (count, color, size) => {
+    const g = new THREE.BufferGeometry();
+    const c = new Float32Array(count * 3), s = new Float32Array(count), seed = new Float32Array(count);
+    const col = C(color);
+    for (let i = 0; i < count; i++) {
+      const tint = col.clone().lerp(C(0xffffff), Math.random() * 0.35);
+      c.set([tint.r, tint.g, tint.b], i * 3); s[i] = size * rand(0.7, 1.3); seed[i] = Math.random();
+    }
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+    g.setAttribute("aColor", new THREE.BufferAttribute(c, 3));
+    g.setAttribute("aSize", new THREE.BufferAttribute(s, 1));
+    world.add(new THREE.Points(g, flowMat));
+    return { g, seed, count };
   };
-
-  // House body
-  const house = new THREE.Group();
-  world.add(house);
-  const body = withEdges(new THREE.BoxGeometry(4, 2.4, 3));
-  body.position.y = 1.2;
-  house.add(body);
-
-  // Roof (triangular prism)
-  const roofShape = new THREE.Shape();
-  roofShape.moveTo(-2.3, 0); roofShape.lineTo(2.3, 0); roofShape.lineTo(0, 1.6); roofShape.lineTo(-2.3, 0);
-  const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: 3.4, bevelEnabled: false });
-  roofGeo.translate(0, 0, -1.7);
-  const roof = withEdges(roofGeo);
-  roof.position.y = 2.4;
-  house.add(roof);
-
-  // Insulation layer: soft glowing particles filling the attic floor
-  const insCount = 900;
-  const insGeo = new THREE.BufferGeometry();
-  const insPos = new Float32Array(insCount * 3);
-  for (let i = 0; i < insCount; i++) {
-    insPos[i * 3] = (Math.random() - 0.5) * 3.8;
-    insPos[i * 3 + 1] = 2.42 + Math.random() * 0.28;
-    insPos[i * 3 + 2] = (Math.random() - 0.5) * 2.9;
-  }
-  insGeo.setAttribute("position", new THREE.BufferAttribute(insPos, 3));
-  const insMat = new THREE.PointsMaterial({ color: 0xfff1d6, size: 0.06, transparent: true, opacity: 0.85, depthWrite: false });
-  house.add(new THREE.Points(insGeo, insMat));
-
-  // Solar attic fan on roof slope
-  const fanRoof = new THREE.Group();
-  const fanBase = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.16, 48), darkMat);
-  const panelMat = new THREE.MeshStandardMaterial({ color: 0x0a1a3a, roughness: 0.15, metalness: 0.9, emissive: 0x0a2a6a, emissiveIntensity: 0.4 });
-  const panel = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.04, 48), panelMat);
-  panel.position.y = 0.1;
-  const roofFanBlades = new THREE.Group();
-  for (let i = 0; i < 5; i++) {
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.01, 0.07), whiteMat);
-    blade.position.x = 0.17;
-    const holder = new THREE.Group();
-    holder.rotation.y = (i / 5) * Math.PI * 2;
-    holder.add(blade);
-    roofFanBlades.add(holder);
-  }
-  roofFanBlades.position.y = 0.14;
-  fanRoof.add(fanBase, panel, roofFanBlades);
-  const slope = Math.atan2(1.6, 2.3);
-  fanRoof.position.set(1.05, 2.4 + 0.85, 0.5);
-  fanRoof.rotation.z = -slope;
-  house.add(fanRoof);
-
-  // HVAC condenser next to the house
-  const condenser = new THREE.Group();
-  const cBox = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.1, 1.0), whiteMat);
-  cBox.position.y = 0.55;
-  const grille = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.025, 12, 48), darkMat);
-  grille.position.set(0, 0.6, 0.51);
-  const hvacBlades = new THREE.Group();
-  for (let i = 0; i < 4; i++) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.09, 0.02), darkMat);
-    b.position.x = 0.16;
-    const h = new THREE.Group();
-    h.rotation.z = (i / 4) * Math.PI * 2;
-    h.add(b);
-    hvacBlades.add(h);
-  }
-  hvacBlades.position.set(0, 0.6, 0.5);
-  condenser.add(cBox, grille, hvacBlades);
-  condenser.position.set(3.2, 0, 0.6);
-  condenser.rotation.y = -0.35;
-  world.add(condenser);
-
-  // Water droplet (lathe) floating on the other side
-  const dropPts = [];
-  // Teardrop: pointed at the top, round at the bottom
-  for (let i = 0; i <= 32; i++) {
-    const a = (i / 32) * Math.PI;
-    dropPts.push(new THREE.Vector2(Math.max(0.0001, Math.sin(a) * Math.sin(a / 2) * 0.55), Math.cos(a) * 0.7));
-  }
-  dropPts.reverse();
-  const dropGeo = new THREE.LatheGeometry(dropPts, 48);
-  const dropMat = new THREE.MeshPhysicalMaterial({
-    color: 0x2ec5ff, metalness: 0, roughness: 0.02, clearcoat: 1, transparent: true, opacity: 0.8,
-    emissive: 0x0a4a8a, emissiveIntensity: 0.35,
-  });
-  const drop = new THREE.Mesh(dropGeo, dropMat);
-  drop.position.set(-3.3, 1.6, 0.8);
-  world.add(drop);
-
-  // Cool-air flow: particles streaming from the condenser into the house and circulating
-  const airCount = 420;
-  const airGeo = new THREE.BufferGeometry();
-  const airPos = new Float32Array(airCount * 3);
-  const airSeed = new Float32Array(airCount);
-  for (let i = 0; i < airCount; i++) airSeed[i] = Math.random();
-  airGeo.setAttribute("position", new THREE.BufferAttribute(airPos, 3));
-  const airMat = new THREE.PointsMaterial({ color: 0x7fe3ff, size: 0.055, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
-  const air = new THREE.Points(airGeo, airMat);
-  world.add(air);
+  // Cool air: condenser → into the house → circulating through every room
   const airCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(3.2, 0.6, 0.6),
-    new THREE.Vector3(2.2, 0.4, 0.9),
-    new THREE.Vector3(1.2, 0.9, 0.6),
-    new THREE.Vector3(-0.5, 1.6, 0.9),
-    new THREE.Vector3(-1.4, 1.2, -0.6),
-    new THREE.Vector3(0.2, 0.6, -0.9),
-    new THREE.Vector3(1.3, 1.8, 0.0),
-    new THREE.Vector3(-0.8, 2.0, 0.3),
+    V(3.25, 0.55, 0.7), V(2.4, 0.8, 0.9), V(1.4, 1.3, 0.8), V(0.2, 1.9, 1.0),
+    V(-1.3, 1.6, 0.6), V(-1.5, 0.7, -0.6), V(0.0, 0.5, -1.0), V(1.4, 1.1, -0.7),
+    V(0.6, 2.0, -0.2), V(-0.9, 1.1, 0.2), V(1.8, 0.6, 0.3),
   ], true, "catmullrom", 0.5);
+  const air = makeFlow(Math.round(700 * DENSITY), 0x4fd8ff, 1.5);
+  // Water: from the street main → under the yard → up to the kitchen tap
+  const waterCurve = new THREE.CatmullRomCurve3([
+    V(-9, 0.05, 3.5), V(-5, 0.05, 2.6), V(-2.6, 0.08, 1.2), V(-1.7, 0.35, 0.6),
+    V(-1.6, 1.0, 0.2), V(-1.0, 1.15, -0.5), V(-0.4, 1.0, -0.9),
+  ], false, "catmullrom", 0.5);
+  const water = makeFlow(Math.round(420 * DENSITY), 0x3af0d0, 1.35);
+  // Sun: rays fall onto the solar attic fan on the roof
+  const fanPos = V(1.05, 3.25, 0.55);
+  const sun = makeFlow(Math.round(260 * DENSITY), 0xffb547, 1.6);
+  const sunFrom = [];
+  for (let i = 0; i < sun.count; i++) sunFrom.push(V(fanPos.x + rand(2, 7), rand(9, 14), fanPos.z + rand(-3, 3)));
+  // The fan itself: a spinning ring of light
+  const fan = makeFlow(48, 0xffd27a, 1.7);
 
-  // Ground: glowing ring + grid floor
-  const ring = new THREE.Mesh(new THREE.RingGeometry(4.6, 4.64, 128), new THREE.MeshBasicMaterial({ color: 0x2ec5ff, transparent: true, opacity: 0.35, side: THREE.DoubleSide }));
-  ring.rotation.x = -Math.PI / 2;
-  world.add(ring);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(4.6, 96), new THREE.MeshStandardMaterial({ color: 0x0a0c12, roughness: 0.3, metalness: 0.8, transparent: true, opacity: 0.85 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -0.01;
-  world.add(floor);
-  const grid = new THREE.GridHelper(9.2, 23, 0x1d3550, 0x101a28);
-  grid.material.transparent = true;
-  grid.material.opacity = 0.5;
-  world.add(grid);
-
-  // Ambient star dust
-  const dustGeo = new THREE.BufferGeometry();
-  const dust = new Float32Array(600 * 3);
-  for (let i = 0; i < 600; i++) {
-    dust[i * 3] = (Math.random() - 0.5) * 40;
-    dust[i * 3 + 1] = Math.random() * 18 - 3;
-    dust[i * 3 + 2] = (Math.random() - 0.5) * 40;
+  // Far starfield
+  const sp = [];
+  for (let i = 0; i < 1400 * DENSITY; i++) {
+    const r = rand(25, 55), th = Math.random() * Math.PI * 2, ph = rand(-0.2, 1.2);
+    sp.push(Math.cos(th) * r * Math.cos(ph), Math.sin(ph) * r + 2, Math.sin(th) * r * Math.cos(ph));
   }
-  dustGeo.setAttribute("position", new THREE.BufferAttribute(dust, 3));
-  scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x5a7aa0, size: 0.04, transparent: true, opacity: 0.6 })));
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x6f8fc0, size: 0.09, transparent: true, opacity: 0.7, depthWrite: false }));
+  scene.add(stars);
 
-  // Sizing
+  // ---------- Sizing & input ----------
   function resize3D() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     renderer.setSize(w, h, false);
@@ -471,57 +568,93 @@
   window.addEventListener("resize", resize3D);
   resize3D();
 
-  // Pointer parallax
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0, ndc: new THREE.Vector2(), active: false };
+  const ray = new THREE.Raycaster();
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.4);
+  const hit = new THREE.Vector3();
   window.addEventListener("pointermove", (e) => {
     pointer.tx = (e.clientX / window.innerWidth - 0.5) * 2;
     pointer.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+    const r = canvas.getBoundingClientRect();
+    pointer.ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    pointer.active = e.pointerType === "mouse";
   }, { passive: true });
 
-  // Pause rendering when the hero is off screen
   let visible = true;
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { threshold: 0 }).observe(hero);
 
   const tmp = new THREE.Vector3();
   const clock = new THREE.Clock();
-  let smoothP = 0;
+  let smoothP = 0, mouseOn = 0;
+  const t0 = performance.now();
 
   function frame() {
     const t = clock.getElapsedTime();
+    uniforms.uTime.value = t;
+    if (!reduced) {
+      const k = clamp((performance.now() - t0 - 500) / 3600);
+      uniforms.uAssemble.value = 1 - Math.pow(1 - k, 3);
+      flowUniforms.uFlow.value = clamp((k - 0.7) / 0.3);
+    }
     pointer.x += (pointer.tx - pointer.x) * 0.05;
     pointer.y += (pointer.ty - pointer.y) * 0.05;
     smoothP += (heroP - smoothP) * 0.08;
 
+    // Camera: hovers outside, then scroll flies you in through the front window
     const narrow = camera.aspect < 0.9;
-    // Camera: starts low & far (house under the headline), swings around and in as you scroll
-    const ang = 0.55 + smoothP * 1.6 + pointer.x * 0.12;
-    const radius = (narrow ? 19 : 14) - smoothP * (narrow ? 5 : 3);
-    const height = 3.2 + smoothP * 3.5 - pointer.y * 0.4;
+    const p = smoothP, e = p * p * (3 - 2 * p);
+    const ang = 0.62 - e * 0.62 + pointer.x * 0.14 + Math.sin(t * 0.12) * 0.05;
+    const radius = (narrow ? 15.5 : 11.2) - e * (narrow ? 13.1 : 9.0);
+    const height = 3.6 - e * 2.0 - pointer.y * 0.35;
     camera.position.set(Math.sin(ang) * radius, height, Math.cos(ang) * radius);
-    // Early on, aim the camera above the house so it sits in the lower part of the frame, under the headline
-    camera.lookAt(0, 1.1 + (1 - smoothP) * (narrow ? 6.2 : 5.2), 0);
+    camera.lookAt(0, 1.3 + (1 - e) * (narrow ? 4.4 : 3.9), -e * 1.2);
+    world.rotation.y = (1 - e) * Math.sin(t * 0.1) * 0.12;
 
-    world.position.y = 0;
-    world.rotation.y = t * 0.05;
-
-    roofFanBlades.rotation.y = t * 6;
-    hvacBlades.rotation.z = -t * 9;
-    drop.position.y = 1.6 + Math.sin(t * 1.4) * 0.18;
-    drop.rotation.y = t * 0.6;
-    ring.material.opacity = 0.25 + Math.sin(t * 2) * 0.1;
-    insMat.opacity = 0.35 + smoothP * 0.6;
-
-    const pos = airGeo.attributes.position.array;
-    for (let i = 0; i < airCount; i++) {
-      const u = (airSeed[i] + t * 0.06) % 1;
-      airCurve.getPointAt(u, tmp);
-      const s = airSeed[i] * 6.283;
-      pos[i * 3] = tmp.x + Math.sin(s + t) * 0.12;
-      pos[i * 3 + 1] = tmp.y + Math.cos(s * 1.3 + t) * 0.12;
-      pos[i * 3 + 2] = tmp.z + Math.sin(s * 0.7 + t) * 0.12;
+    // Mouse repulsion target on a plane through the house
+    mouseOn += ((pointer.active ? 1 : 0) - mouseOn) * 0.06;
+    uniforms.uMouseOn.value = mouseOn * (1 - e);
+    if (pointer.active) {
+      ray.setFromCamera(pointer.ndc, camera);
+      if (ray.ray.intersectPlane(plane, hit)) uniforms.uMouse.value.copy(hit);
     }
-    airGeo.attributes.position.needsUpdate = true;
 
+    // Flowing systems
+    const ap = air.g.attributes.position.array;
+    for (let i = 0; i < air.count; i++) {
+      const s = air.seed[i];
+      airCurve.getPointAt((s + t * 0.05) % 1, tmp);
+      ap[i * 3] = tmp.x + Math.sin(s * 50 + t) * 0.11;
+      ap[i * 3 + 1] = tmp.y + Math.cos(s * 37 + t * 1.2) * 0.11;
+      ap[i * 3 + 2] = tmp.z + Math.sin(s * 23 + t * 0.8) * 0.11;
+    }
+    air.g.attributes.position.needsUpdate = true;
+    const wp = water.g.attributes.position.array;
+    for (let i = 0; i < water.count; i++) {
+      const s = water.seed[i];
+      waterCurve.getPointAt((s + t * 0.08) % 1, tmp);
+      wp[i * 3] = tmp.x + Math.sin(s * 40) * 0.04;
+      wp[i * 3 + 1] = tmp.y + Math.cos(s * 31) * 0.04;
+      wp[i * 3 + 2] = tmp.z + Math.sin(s * 19) * 0.04;
+    }
+    water.g.attributes.position.needsUpdate = true;
+    const spos = sun.g.attributes.position.array;
+    for (let i = 0; i < sun.count; i++) {
+      const u = (sun.seed[i] + t * 0.22) % 1;
+      tmp.copy(sunFrom[i]).lerp(fanPos, u * u);
+      spos[i * 3] = tmp.x; spos[i * 3 + 1] = tmp.y; spos[i * 3 + 2] = tmp.z;
+    }
+    sun.g.attributes.position.needsUpdate = true;
+    const fp = fan.g.attributes.position.array;
+    for (let i = 0; i < fan.count; i++) {
+      const a = (i / fan.count) * Math.PI * 2 + t * 3.2, r = i % 2 ? 0.32 : 0.18;
+      // Ring lies on the roof slope facing the sun
+      fp[i * 3] = fanPos.x + Math.cos(a) * r;
+      fp[i * 3 + 1] = fanPos.y + Math.sin(a) * r * 0.55 + 0.05;
+      fp[i * 3 + 2] = fanPos.z + Math.sin(a) * r * 0.83;
+    }
+    fan.g.attributes.position.needsUpdate = true;
+
+    stars.rotation.y = t * 0.008;
     renderer.render(scene, camera);
   }
 
@@ -530,4 +663,5 @@
   } else {
     renderer.setAnimationLoop(() => { if (visible) frame(); });
   }
+  })();
 })();
