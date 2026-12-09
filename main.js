@@ -145,6 +145,38 @@
     cue.style.opacity = 1 - clamp(heroP / 0.1);
   }
 
+  // ---- Hero film (Higgsfield): fades in under the particles, scroll plays it ----
+  const film = $(".hero__film");
+  const shade = $(".hero__shade");
+  const heroEnd = $(".hero__end");
+  const smooth01 = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  if (film) {
+    let filmT = 0, filmReady = false;
+    const ready = () => { filmReady = film.duration > 0; };
+    film.addEventListener("loadedmetadata", ready);
+    if (film.readyState >= 1) ready();
+    // iOS only decodes frames after a play() from a user gesture: prime it once.
+    const prime = () => { film.play().then(() => film.pause()).catch(() => {}); window.removeEventListener("touchstart", prime); };
+    window.addEventListener("touchstart", prime, { passive: true });
+    const filmLoop = () => {
+      const p = heroP;
+      const show = reduced ? 1 : smooth01(0.04, 0.3, p);
+      film.style.opacity = show;
+      shade.style.opacity = show;
+      film.style.transform = `scale(${1.04 - 0.04 * show})`;
+      const end = reduced ? 0 : smooth01(0.72, 0.9, p);
+      heroEnd.style.opacity = end;
+      heroEnd.style.transform = `translateY(${(1 - end) * 30}px)`;
+      if (filmReady && !reduced) {
+        const target = film.duration * 0.999 * smooth01(0.08, 1, p);
+        filmT += (target - filmT) * 0.12;
+        if (Math.abs(film.currentTime - filmT) > 0.033) film.currentTime = filmT;
+      }
+      requestAnimationFrame(filmLoop);
+    };
+    requestAnimationFrame(filmLoop);
+  }
+
   // ---- Scroll loop ----------------------------------------------------------
   let ticking = false;
   function onScroll() {
@@ -316,6 +348,7 @@
     uniform float uPR;
     uniform vec3 uMouse;
     uniform float uMouseOn;
+    uniform float uFade;
     varying vec3 vColor;
     varying float vAlpha;
     void main() {
@@ -339,7 +372,7 @@
       gl_Position = projectionMatrix * mv;
       gl_PointSize = min(aSize * uPR * (64.0 / -mv.z), 22.0 * uPR);
       vColor = aColor;
-      vAlpha = mix(0.55, 1.0, t) * smoothstep(60.0, 8.0, -mv.z) * smoothstep(0.05, 0.9, -mv.z);
+      vAlpha = uFade * mix(0.55, 1.0, t) * smoothstep(60.0, 8.0, -mv.z) * smoothstep(0.05, 0.9, -mv.z);
     }`;
   const pointFrag = `
     varying vec3 vColor;
@@ -357,6 +390,7 @@
     uPR: { value: DPR },
     uMouse: { value: new THREE.Vector3(99, 0, 99) },
     uMouseOn: { value: 0 },
+    uFade: { value: 1 },
   };
   const makeMat = () => new THREE.ShaderMaterial({
     uniforms, vertexShader: pointVert, fragmentShader: pointFrag,
@@ -457,6 +491,7 @@
     uniform float uTime;
     uniform float uAssemble;
     uniform float uPR;
+    uniform float uFade;
     varying float vAlpha;
     varying float vH;
     void main() {
@@ -468,7 +503,7 @@
       gl_Position = projectionMatrix * mv;
       gl_PointSize = 1.15 * uPR * (40.0 / -mv.z);
       vH = wave * 6.0;
-      vAlpha = (1.0 - smoothstep(4.0, 13.0, r)) * smoothstep(0.0, 1.0, uAssemble * 1.4) * 0.85;
+      vAlpha = (1.0 - smoothstep(4.0, 13.0, r)) * smoothstep(0.0, 1.0, uAssemble * 1.4) * 0.85 * uFade;
     }`;
   const groundFrag = `
     varying float vAlpha;
@@ -593,8 +628,9 @@
     uniforms.uTime.value = t;
     if (!reduced) {
       const k = clamp((performance.now() - t0 - 500) / 3600);
-      uniforms.uAssemble.value = 1 - Math.pow(1 - k, 3);
-      flowUniforms.uFlow.value = clamp((k - 0.7) / 0.3);
+      const dissolve = smooth01(0.05, 0.34, smoothP);
+      uniforms.uAssemble.value = (1 - Math.pow(1 - k, 3)) * (1 - dissolve);
+      flowUniforms.uFlow.value = clamp((k - 0.7) / 0.3) * (1 - smooth01(0.02, 0.18, smoothP));
     }
     pointer.x += (pointer.tx - pointer.x) * 0.05;
     pointer.y += (pointer.ty - pointer.y) * 0.05;
@@ -604,10 +640,10 @@
     const narrow = camera.aspect < 0.9;
     const p = smoothP, e = p * p * (3 - 2 * p);
     const ang = 0.62 - e * 0.62 + pointer.x * 0.14 + Math.sin(t * 0.12) * 0.05;
-    const radius = (narrow ? 15.5 : 11.2) - e * (narrow ? 13.1 : 9.0);
-    const height = 3.6 - e * 2.0 - pointer.y * 0.35;
+    const radius = (narrow ? 15.5 : 11.2) - e * 2.5;
+    const height = 3.6 + e * 1.5 - pointer.y * 0.35;
     camera.position.set(Math.sin(ang) * radius, height, Math.cos(ang) * radius);
-    camera.lookAt(0, 1.3 + (1 - e) * (narrow ? 4.4 : 3.9), -e * 1.2);
+    camera.lookAt(0, 1.3 + (narrow ? 4.4 : 3.9), 0);
     world.rotation.y = (1 - e) * Math.sin(t * 0.1) * 0.12;
 
     // Mouse repulsion target on a plane through the house
@@ -654,6 +690,8 @@
     }
     fan.g.attributes.position.needsUpdate = true;
 
+    uniforms.uFade.value = 1 - smooth01(0.22, 0.5, smoothP);
+    stars.material.opacity = 0.7 * uniforms.uFade.value;
     stars.rotation.y = t * 0.008;
     renderer.render(scene, camera);
   }
