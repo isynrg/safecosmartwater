@@ -1,0 +1,43 @@
+/* Inner pages: services, service area, city pages */
+.lp { background: var(--bg); }
+.lp-hero { padding: 120px 0 64px; background: var(--bg-soft); }
+.lp-hero__grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+.lp-hero__title { font-size: clamp(34px, 5vw, 58px); line-height: 1.05; font-weight: 700; letter-spacing: -0.035em; }
+.lp-hero__img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+.lp-cta { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin-top: 28px; }
+.crumbs { font-size: 13px; color: var(--ink-2); margin-bottom: 18px; }
+.crumbs a:hover { color: var(--ink); }
+.crumbs span { margin: 0 4px; }
+.lp-section { padding: clamp(56px, 8vw, 96px) 0; }
+.lp-section--soft { background: var(--bg-soft); }
+.lp-narrow { max-width: 760px; }
+.lp-cols { display: grid; grid-template-columns: 1fr 320px; gap: 56px; align-items: start; }
+.lp-prose h2, .lp-narrow h2, .lp-h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -0.02em; margin: 36px 0 12px; }
+.lp-prose h2:first-child, .lp-narrow h2:first-child, .lp-h2 { margin-top: 0; }
+.lp-h2 { margin-bottom: 28px; }
+.lp-prose p, .lp-narrow p { font-size: 18px; color: #3a3a3c; margin-bottom: 16px; max-width: 40em; }
+.lp-prose .btn { margin-top: 8px; }
+.lp-aside { background: var(--bg-soft); border-radius: 22px; padding: 28px; position: sticky; top: 76px; }
+.lp-aside h3 { font-size: 17px; margin-bottom: 4px; }
+.lp-aside h3 + .checks { margin-top: 16px; }
+.lp-aside p { color: var(--ink-2); margin: 10px 0; }
+.lp-links { list-style: none; display: grid; gap: 8px; margin: 12px 0 20px; }
+.lp-links a { color: var(--accent); font-weight: 500; }
+.lp-links--inline { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.lp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.lp-card { display: block; background: var(--bg); border-radius: 22px; padding: 28px; transition: transform .4s var(--ease), box-shadow .4s; }
+.lp-card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -24px rgba(0,0,0,.35); }
+.lp-card h3 { font-size: 21px; margin-bottom: 8px; }
+.lp-card p { color: var(--ink-2); margin-bottom: 14px; }
+.faq details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+.faq summary { font-weight: 600; font-size: 18px; cursor: pointer; }
+.faq details p { margin: 10px 0 0; }
+.lp-band { background: #000; color: var(--ink-inv); padding: 56px 0; }
+.lp-band__inner { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+.lp-band h2 { font-size: clamp(26px, 3.4vw, 38px); letter-spacing: -0.02em; }
+.lp-band p { color: #a1a1a6; margin-top: 6px; }
+@media (max-width: 900px) {
+  .lp-hero { padding-top: 96px; }
+  .lp-hero__grid, .lp-cols, .lp-grid { grid-template-columns: 1fr; }
+  .lp-aside { position: static; }
+}

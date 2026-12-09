@@ -35,7 +35,7 @@
     nav.classList.remove("is-open");
     toggle.setAttribute("aria-expanded", "false");
   }));
-  const darkSections = $$(".hero, .statement, .results, .zoom, .section--dark, .area");
+  const darkSections = $$(".hero, .statement, .results, .zoom, .films, .section--dark, .area");
   let lastY = window.scrollY;
   const progressBar = $(".progress span");
 
@@ -195,6 +195,21 @@
         card.style.transform = "";
       });
     });
+  }
+
+  // ---- Brand films: play only while on screen ---------------------------------------
+  const reels = $$(".reel video");
+  if (reels.length && !reduced && "IntersectionObserver" in window) {
+    const vio = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const v = en.target;
+        if (en.isIntersecting) { v.preload = "auto"; v.play().catch(() => {}); }
+        else v.pause();
+      });
+    }, { threshold: 0.35 });
+    reels.forEach((v) => vio.observe(v));
+  } else {
+    reels.forEach((v) => { v.controls = true; });
   }
 
   // ---- Count-up numbers ([data-countup]) --------------------------------------------
