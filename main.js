@@ -121,6 +121,7 @@
     if (p > 0.5 && !counted) {
       counted = true;
       device.classList.add("is-in");
+      if (!counter) return;
       const target = +counter.dataset.count;
       const t0 = performance.now();
       const tick = (t) => {
@@ -152,6 +153,9 @@
   const smooth01 = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
   if (film) {
     let filmT = 0, filmReady = false;
+    // Phones get a lighter, portrait-cropped cut of the film (1.2 MB vs 3.8 MB).
+    film.src = window.innerWidth < 700 ? film.dataset.srcSm : film.dataset.src;
+    film.preload = "auto";
     const ready = () => { filmReady = film.duration > 0; };
     film.addEventListener("loadedmetadata", ready);
     if (film.readyState >= 1) ready();
