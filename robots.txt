@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.safecopro.com/sitemap.xml
+Sitemap: https://safecopro.com/sitemap.xml
