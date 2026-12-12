@@ -432,6 +432,8 @@
   }
   function footSum(p) {
     const o = chosenOpt(p); if (!o) return "";
+    // In front of the homeowner (present mode or their own link) show only the monthly payment.
+    if (presenting || mode === "client") return `<span class="muted">${esc(o.label)} · ${esc(o.name)}</span><b>${money(fromMonthly(p, o))}<small class="per-mo">/mo</small></b>`;
     const t = optTotals(p, o);
     return `<span class="muted">${esc(o.label)} · ${esc(o.name)}</span><b>${money(t.total)}</b><span class="muted">or ${money(fromMonthly(p, o))}/mo</span>`;
   }

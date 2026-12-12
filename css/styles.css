@@ -695,3 +695,5 @@ body.login-page { min-height: 100vh; background: var(--navy-950); color: #e7f2fc
 .custom-row .c-tax input { width: 16px; height: 16px; }
 .customs .btn { justify-self: start; }
 .totals b.disc, .opt-items li.disc small { color: var(--good); font-weight: 700; }
+
+.foot-sum .per-mo { font: 700 14px var(--font); color: var(--muted); margin-left: 2px; }
