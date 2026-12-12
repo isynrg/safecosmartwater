@@ -10,6 +10,8 @@ const PUBLIC = [
   /^\/view(\.html)?$/,
   /^\/demo(\.html)?$/,
   /^\/api\/auth\/(login|setup|status|logout)$/,
+  /^\/api\/track\/open$/,
+  /^\/api\/agreements\/(sign|view)$/,
   /^\/assets\//,
   /^\/css\//,
   /^\/js\/(data|ewg-parse|app|login|landing|demo-link)\.js$/,

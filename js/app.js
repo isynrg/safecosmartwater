@@ -249,7 +249,7 @@
 
   async function route() {
     let parts = (location.hash.slice(1) || "/").split("/").filter(Boolean);
-    if (IS_VIEW && parts[0] !== "share" && parts[0] !== "c") parts = ["c"].concat(parts[0] === "doc" ? ["doc"] : []);
+    if (IS_VIEW && !["share", "c", "agreement"].includes(parts[0])) parts = ["c"].concat(parts[0] === "doc" ? ["doc"] : []);
     const view = $("#view");
     document.body.classList.remove("client", "doc-mode");
     $$(".modal-back").forEach((m) => m.parentNode.removeChild(m));
@@ -257,6 +257,7 @@
     current = null;
     try {
       if (parts[0] === "share") return await openShared(parts.slice(1).join("/"));
+      if (parts[0] === "agreement") return await openAgreement(parts[1]);
       if (parts[0] === "return") return await importReturned(parts.slice(1).join("/"));
       if (parts[0] === "c") {
         mode = "client"; document.body.classList.add("client");
@@ -341,6 +342,15 @@
             <p>Run a guided water proposal at the kitchen table, or send it as a link and let the homeowner walk it from their couch.</p>
             <div class="row gap center"><a class="btn lg" href="#/new">${ic("plus")} New proposal</a><button class="btn ghost lg" data-act="demo">Load a sample proposal</button></div>
           </div>` : `
+        ${(() => {
+          const list = scoped.map((p) => ({ p, att: attention(p) })).filter((x) => x.att).sort((a, b) => (a.att.kind === "hot" ? -1 : 1) - (b.att.kind === "hot" ? -1 : 1));
+          if (!list.length) return "";
+          return `<div class="card attention"><div class="card-head"><div><div class="eyebrow">Needs attention</div><h3>${list.length} deal${list.length === 1 ? "" : "s"} to follow up</h3></div></div>
+            <div class="att-list">${list.slice(0, 8).map(({ p, att }) => { const tel = (p.customer.phone || "").replace(/[^\d+]/g, ""); return `<div class="att ${att.kind}">
+              <div class="att-who"><b>${esc(p.customer.name || "Unnamed homeowner")}</b><small>${esc(att.text)}${p.rep ? " · " + esc(p.rep) : ""}</small></div>
+              <div class="att-acts">${tel ? `<a class="btn sm" href="tel:${esc(tel)}">${ic("phone")} Call</a><a class="btn ghost sm" href="sms:${esc(tel)}">${ic("msg")} Text</a>` : ""}
+                <a class="btn ghost sm" href="#/p/${p.id}/cover">Open</a><button class="btn ghost sm" data-act="snooze" data-id="${p.id}">Done</button></div></div>`; }).join("")}</div></div>`;
+        })()}
         <div class="board">
           ${COLUMNS.map((col) => {
             const items = list.filter((p) => p.status === col.id);
@@ -354,8 +364,25 @@
     const s = $("#pipeSearch");
     if (s) s.addEventListener("input", (e) => { pipeQuery = e.target.value; const pos = e.target.selectionStart; renderPipeline(); const n = $("#pipeSearch"); n.focus(); n.setSelectionRange(pos, pos); });
   }
+  const DAY = 864e5;
+  function fmtAgo(t) {
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 2) return "just now"; if (m < 60) return m + " min ago";
+    const h = Math.round(m / 60); if (h < 24) return h + "h ago";
+    const d = Math.round(h / 24); return d === 1 ? "yesterday" : d + " days ago";
+  }
+  function attention(p) {
+    if (p.signedAt || !["presented", "sent"].includes(p.status)) return null;
+    const st = shareStats[p.id];
+    const touched = Math.max(+p.followupAt || 0, +(st && st.lastViewed) || 0);
+    if (st && st.lastViewed && Date.now() - st.lastViewed < DAY && st.lastViewed > (+p.followupAt || 0)) return { kind: "hot", text: `Opened ${fmtAgo(st.lastViewed)}. Good time to call.` };
+    const since = Math.max(touched, +(st && st.sentAt) || 0, +p.sentAt || 0) || p.updated;
+    if (Date.now() - since > 2 * DAY) return { kind: "due", text: st && st.views ? `Viewed ${st.views}×, not signed. Follow up.` : (st || p.sentAt) ? `Sent ${fmtAgo(st ? st.sentAt : p.sentAt)}, not opened. Follow up.` : `No activity in ${Math.floor((Date.now() - since) / DAY)} days. Follow up.` };
+    return null;
+  }
   function dealCard(p) {
     const o = chosenOpt(p), t = optTotals(p, o);
+    const st = shareStats[p.id], att = attention(p);
     const days = Math.max(0, Math.round((Date.now() - p.updated) / 86400000));
     return `<div class="deal" data-act="open" data-id="${p.id}" tabindex="0">
       <div class="deal-top"><b>${esc(p.customer.name || "Unnamed homeowner")}</b><span class="deal-amt">${money(t.total)}</span></div>
@@ -364,6 +391,8 @@
         ${p.signedAt ? `<span class="chip good">Signed</span>` : ""}
         ${p.payment.method === "full" ? `<span class="chip">Pay in full</span>` : `<span class="chip">${money(financeFigures(p).mo)}/mo</span>`}
         ${p.site.installDate ? `<span class="chip">Install ${esc(fmtDate(p.site.installDate + "T12:00"))}</span>` : ""}
+        ${!p.signedAt && st ? (st.views ? `<span class="chip seen" title="${esc((st.devices || []).slice(-3).join(", "))}">${ic("check")} Opened ${st.views}× · ${esc(fmtAgo(st.lastViewed))}</span>` : `<span class="chip">Not opened yet</span>`) : ""}
+        ${att ? `<span class="chip ${att.kind === "hot" ? "hot" : "due"}">${att.kind === "hot" ? "Call now" : "Follow up"}</span>` : ""}
       </div>
       <div class="deal-foot"><span class="avatar">${esc(initialsOf(p.rep) || "—")}</span><span>${esc(p.rep || "")}</span><span class="grow"></span><span class="muted">${days === 0 ? "Today" : days + "d"}</span>
         <select class="mini" data-act-change="move" data-id="${p.id}" aria-label="Move">${COLUMNS.map((c) => `<option value="${c.id}" ${c.id === p.status ? "selected" : ""}>${c.title}</option>`).join("")}<option value="__dup">Duplicate…</option><option value="__del">Delete…</option></select>
@@ -1112,11 +1141,15 @@
     return `${stepHead("Residential installation & material fulfillment agreement", signed ? "Agreement signed — welcome to better water." : "Review and sign", signed ? `Signed ${esc(fmtDate(p.signedAt))}. A copy is ready to download or print.` : "Review the details, initial each acknowledgment and sign with your finger, stylus or by typing.")}
       ${signed ? `<div class="card success">
         <div class="success-ic">${ic("check")}</div>
-        <div><h3>${esc(c.name)} is all set</h3><p class="muted">${esc(F.o.name)} · ${money(F.t.total, 2)}${F.plan ? ` · ${money(F.mo)}/mo` : ""}</p></div>
+        <div><h3>${esc(c.name)} is all set</h3><p class="muted">${esc(F.o.name)} · ${money(F.t.total, 2)}${F.plan ? ` · ${money(F.mo)}/mo` : ""}</p>
+          ${p.agreement ? `<p class="saved-line ok">${ic("check")} Saved online${p.agreement.emailed && p.agreement.emailed.length ? ` · emailed to ${esc(p.agreement.emailed.join(" and "))}` : p.agreement.emailConfigured === false && mode !== "client" ? " · email isn't set up yet" : ""}${mode === "client" ? ` · ${esc(S(p).company.name || "SafeCo")} has your signed copy` : ""}</p>`
+            : p.agreementError ? `<p class="saved-line warn-t">${ic("alert")} ${esc(p.agreementError)} <button class="linkish" data-act="retry-save">Try again</button></p>`
+            : `<p class="saved-line muted"><span class="spin dark"></span> Saving online…</p>`}</div>
         <div class="row gap wrap">
           <a class="btn" href="${mode === "client" ? "#/c/doc" : "#/doc/" + p.id}">${ic("print")} View / save PDF</a>
           ${p.site.installDate ? `<a class="btn ghost" target="_blank" rel="noopener" href="${esc(gcalLink(p))}">${ic("cal")} Add install to calendar</a>` : ""}
-          ${mode === "client" ? `<button class="btn ghost" data-act="send-back">${ic("share")} Send signed copy to SafeCo</button>` : `<button class="btn ghost" data-act="mark-installed">${ic("check")} Mark installed</button><button class="btn ghost" data-act="unsign">Reopen agreement</button>`}
+          ${p.agreement ? `<button class="btn ghost" data-act="copy-agreement">${ic("link")} Copy agreement link</button>` : ""}
+          ${mode === "client" ? (p.agreement ? "" : `<button class="btn ghost" data-act="send-back">${ic("share")} Send signed copy to SafeCo</button>`) : `<button class="btn ghost" data-act="mark-installed">${ic("check")} Mark installed</button><button class="btn ghost" data-act="unsign">Reopen agreement</button>`}
         </div></div>` : ""}
       <div class="grid2">
         <div class="card">
@@ -1250,7 +1283,7 @@
       <div class="d-title"><b>${page === 1 ? "RESIDENTIAL INSTALLATION &amp; MATERIAL FULFILLMENT AGREEMENT" : "TERMS, CONDITIONS &amp; SIGNATURES"}</b><span>PAGE ${page} OF 2</span></div>`;
     $("#view").innerHTML = `
       <div class="doc-bar no-print">
-        <a class="btn ghost" href="${mode === "client" ? "#/c/sign" : "#/p/" + p.id + "/sign"}">${ic("back")} Back to proposal</a>
+        ${p._readonly ? `<span class="muted">Signed agreement · ${esc(S(p).company.name || "")}</span>` : `<a class="btn ghost" href="${mode === "client" ? "#/c/sign" : "#/p/" + p.id + "/sign"}">${ic("back")} Back to proposal</a>`}
         <span class="grow"></span>
         <button class="btn" data-act="print">${ic("print")} Print / Save as PDF</button>
       </div>
@@ -1305,7 +1338,7 @@
               <div><div class="d-sigline">${sig("rep")}</div><span>Sales Rep Signature</span><span>Date: ${esc(sigDate("rep"))}</span></div>
               <div><div class="d-sigline"></div><span>SafeCo Rep Signature</span><span>Date:</span></div>
             </div>
-            ${p.signedAt ? `<p class="small muted">Electronically signed ${esc(new Date(p.signedAt).toLocaleString())} · Order ${esc(p.order)}</p>` : ""}</div>
+            ${p.signedAt ? `<p class="small muted">Electronically signed ${esc(new Date(p.signedAt).toLocaleString())} · Order ${esc(p.order)}${p._audit ? ` · Recorded ${esc(new Date(p._audit.savedAt).toLocaleString())} (${esc(p._audit.method)}${p._audit.place ? ", " + esc(p._audit.place) : ""}) · Reference ${esc(String(p.agreement && p.agreement.viewToken || "").slice(0, 8) || "")}` : ""}</p>` : ""}</div>
           <div class="d-foot"><div><b>QUALITY. INTEGRITY. SERVICE.</b><br>SafeCo SmartWater Systems is committed to providing you with the highest quality water and the best customer experience.</div><div><b>FOR SUPPORT</b><br>Call ${esc(c.phone)}<br>${esc(c.hours)}<br>${esc(c.website.toUpperCase())}</div></div>
         </section>
       </div>`;
@@ -1325,6 +1358,12 @@
     pub.options.forEach((o) => o.items.forEach((i) => { delete i.redLine; delete i.image; }));
     delete pub.history;
     if (!pub.signedAt) { pub.sigs = {}; pub.initials = {}; }
+    if (me && HOSTED) {
+      try {
+        const j = await api("/api/shares/create", { method: "POST", body: JSON.stringify({ proposalId: p.id, ownerId: p.ownerId }) });
+        pub.shareToken = p.shareToken = j.token; p.sentAt = Date.now();
+      } catch (e) { if (e.message !== "signed out") toast("Link works, but opens won't be tracked this time."); }
+    }
     const link = viewUrl() + "#/share/" + (await encode({ v: 1, p: pub, snap: snapshot() }));
     if (["draft", "presented"].includes(p.status)) { p.status = "sent"; }
     log(p, "Proposal link created"); persistNow();
@@ -1348,9 +1387,52 @@
       const incoming = data.p; incoming.snap = data.snap;
       if (!clientP || clientP.id !== incoming.id || !clientP.signedAt) clientP = incoming;
       LS.set("sc_client", clientP);
+      trackOpen(clientP);
       history.replaceState(null, "", baseUrl() + "#/c/cover");
     } catch (e) { $("#view").innerHTML = emptyClient("This proposal link looks incomplete. Ask your SafeCo specialist to resend it."); return; }
     route();
+  }
+  function trackOpen(cp) {
+    if (!cp || !cp.shareToken || !HOSTED) return;
+    const k = "sc_tracked_" + cp.shareToken;
+    try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (_) {}
+    fetch("/api/track/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: cp.shareToken }), keepalive: true }).catch(() => {});
+  }
+  /* ---------- signed agreements: saved online + emailed ---------- */
+  const signingNow = new Set();
+  async function recordSignature(p) {
+    if (!HOSTED || !p || !p.signedAt || p.agreement || signingNow.has(p.id)) return;
+    signingNow.add(p.id);
+    const F = financeFigures(p);
+    const summary = { optionName: `${F.o.label} · ${F.o.name}`, total: money(F.t.total, 2), monthly: F.plan ? money(F.mo, 2) + "/mo" : "" };
+    const proposal = Object.assign({}, p); delete proposal.snap;
+    const body = { proposal, snap: mode === "client" ? p.snap : snapshot(), summary, token: mode === "client" ? p.shareToken : undefined };
+    try {
+      const r = await fetch("/api/agreements/sign", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Couldn't save the agreement online.");
+      p.agreement = { viewToken: j.viewToken, link: j.link, emailed: j.emailed || [], emailConfigured: !!j.emailConfigured, savedAt: Date.now() };
+      delete p.agreementError;
+      persistNow();
+      toast(p.agreement.emailed.length ? `Agreement saved and emailed to ${p.agreement.emailed.join(" and ")}` : "Agreement saved online", "good");
+    } catch (e) {
+      p.agreementError = navigator.onLine ? e.message : "Offline. The agreement will save online when you're connected.";
+      persistNow();
+    } finally {
+      signingNow.delete(p.id);
+      if (current && current.p === p && current.step === "sign" && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) rerender();
+    }
+  }
+  async function openAgreement(token) {
+    mode = "client"; document.body.classList.add("client"); renderTop();
+    $("#view").innerHTML = `<section class="page narrow"><div class="card center-card"><span class="spin dark"></span><p class="muted">Loading agreement…</p></div></section>`;
+    try {
+      const r = await fetch("/api/agreements/view?t=" + encodeURIComponent(token || ""));
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "That agreement couldn't be loaded.");
+      const p = j.proposal; p.snap = j.snap; p._readonly = true; p._audit = j.audit; p.agreement = { viewToken: token };
+      renderDoc(p);
+    } catch (e) { $("#view").innerHTML = emptyClient(e.message); }
   }
   function emptyClient(msg) {
     return `<section class="page"><div class="empty card"><img src="assets/logo.png" alt="" style="max-width:320px;background:#081427;padding:16px;border-radius:12px"><h2>${esc(msg || "No proposal on this device yet")}</h2><p>Open the link your SafeCo specialist sent you.</p><a class="btn ghost" href="#/">I'm a SafeCo rep</a></div></section>`;
@@ -1504,6 +1586,7 @@
    * Everything still saves on the device first (works offline). In the background the app sends
    * whatever changed since the last upload, then pulls what changed elsewhere. Newer edits win. */
   let synced = {};            // id -> { h: fingerprint at last upload/download, o: ownerId }
+  let shareStats = LS.get("sc_shares", {});   // proposalId -> { views, firstViewed, lastViewed, sentAt, devices }
   let settingsStamp = 0;      // server time of the settings this device has
   let syncTimer = null, settingsTimer = null, syncing = false, syncAgain = false, syncState = "idle";
   const fp = (p) => { const c = Object.assign({}, p); delete c.updated; return JSON.stringify(c); };
@@ -1568,6 +1651,8 @@
         synced[sp.id] = { h: fp(lp), o: lp.ownerId };
       });
       LS.set(PKEY, proposals); LS.set("sc_synced:" + me.id, synced);
+      if (data.shares) { const before = JSON.stringify(shareStats); shareStats = data.shares; LS.set("sc_shares", shareStats); if (before !== JSON.stringify(shareStats)) changedAny = true; }
+      proposals.filter((x) => x.signedAt && !x.agreement).forEach((x) => recordSignature(x));
       setSync("idle");
       if (changedAny) refreshAfterSync(changedOpen);
     } catch (e) {
@@ -1755,6 +1840,9 @@
       case "exit-present": presenting = false; try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {} return rerender();
       case "share": return shareProposal(p);
       case "send-back": return sendBack(p);
+      case "retry-save": delete p.agreementError; rerender(); return recordSignature(p);
+      case "copy-agreement": return copyText(p.agreement.link || (location.origin + "/view#/agreement/" + p.agreement.viewToken));
+      case "snooze": { const d = proposals.find((x) => x.id === a.dataset.id); if (d) { d.followupAt = Date.now(); log(d, "Followed up"); persistNow(); toast(`Marked followed up. We'll remind you again in 2 days.`, "good"); renderPipeline(); } return; }
       case "print": return window.print();
       case "score": return toggleScore();
       case "ewg-pull": return ewgPull(p);
@@ -1796,10 +1884,11 @@
       }
       case "finalize": {
         if (a.classList.contains("disabled")) return toast("Complete the initials and customer signature first");
-        p.signedAt = Date.now(); p.status = "signed"; log(p, "Agreement signed"); persistNow(); rerender();
-        return toast("Agreement signed", "good");
+        p.signedAt = Date.now(); p.status = "signed"; delete p.agreement; log(p, "Agreement signed"); persistNow(); rerender();
+        toast("Agreement signed", "good");
+        return recordSignature(p);
       }
-      case "unsign": if (await confirmBox("Reopen this agreement? Signatures are kept but it will need to be signed again.", "Reopen")) { p.signedAt = null; p.status = "presented"; log(p, "Agreement reopened"); persistNow(); rerender(); } return;
+      case "unsign": if (await confirmBox("Reopen this agreement? Signatures are kept but it will need to be signed again.", "Reopen")) { p.signedAt = null; p.status = "presented"; delete p.agreement; delete p.agreementError; log(p, "Agreement reopened"); persistNow(); rerender(); } return;
       case "mark-installed": p.status = "installed"; log(p, "Installed"); persistNow(); toast("Marked installed", "good"); return;
       case "import-link": {
         const m = modal(`<h3>Import a signed link</h3><p class="muted">Paste the link the homeowner sent back.</p><label class="field"><input id="impL" placeholder="https://…#/return/…"></label><div class="row end gap"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="impGo">Import</button></div>`);

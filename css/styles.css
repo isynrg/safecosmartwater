@@ -697,3 +697,21 @@ body.login-page { min-height: 100vh; background: var(--navy-950); color: #e7f2fc
 .totals b.disc, .opt-items li.disc small { color: var(--good); font-weight: 700; }
 
 .foot-sum .per-mo { font: 700 14px var(--font); color: var(--muted); margin-left: 2px; }
+
+/* ---------- follow-ups & saved agreements ---------- */
+.chip.seen { background: #e8f4ff; color: var(--blue); border-color: transparent; }
+.chip.seen .ic { color: var(--blue); }
+.chip.hot { background: #fff1e6; color: #c2410c; border-color: transparent; }
+.chip.due { background: var(--bad-50); color: var(--bad); border-color: transparent; }
+.attention { border-left: 4px solid #f59e0b; }
+.att-list { display: grid; gap: 8px; }
+.att { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.att.hot { background: #fffaf3; border-color: #fcd9b6; }
+.att-who { display: flex; flex-direction: column; min-width: 0; }
+.att-who small { color: var(--muted); }
+.att-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.saved-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14px; margin: 6px 0 0; }
+.saved-line.ok { color: var(--good); font-weight: 600; }
+.saved-line .ic { width: 16px; height: 16px; }
+.warn-t { color: #b45309; }
+.linkish { border: 0; background: none; color: var(--blue); font: 600 14px var(--font); cursor: pointer; text-decoration: underline; padding: 0; }

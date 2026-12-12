@@ -89,4 +89,48 @@ async function mergeProposals(ownerId, incoming) {
   return kept;
 }
 
-module.exports = { getSettings, saveSettings, userProposals, allProposals, mergeProposals };
+/* ---------- shared links: who opened what ----------
+ *   data/shares/<token>.json          { token, proposalId, ownerId, createdAt }
+ *   data/share-stats/<ownerId>.json   { items: { <proposalId>: { token, sentAt, views, firstViewed, lastViewed, devices[] } } }
+ */
+const safeId = (s) => String(s || "").replace(/[^a-zA-Z0-9_-]/g, "");
+async function createShare(token, proposalId, ownerId) {
+  const now = Date.now();
+  await write(`data/shares/${safeId(token)}.json`, { token, proposalId, ownerId, createdAt: now });
+  await update(`data/share-stats/${safeId(ownerId)}.json`, { items: {} }, (doc) => {
+    doc.items = doc.items || {};
+    const cur = doc.items[proposalId] || { views: 0, devices: [] };
+    doc.items[proposalId] = Object.assign(cur, { token, sentAt: now });
+    return doc;
+  });
+}
+async function getShare(token) { return (await readWithTag(`data/shares/${safeId(token)}.json`, null)).data; }
+async function recordOpen(share, device) {
+  const now = Date.now();
+  await update(`data/share-stats/${safeId(share.ownerId)}.json`, { items: {} }, (doc) => {
+    doc.items = doc.items || {};
+    const cur = doc.items[share.proposalId] || { token: share.token, sentAt: share.createdAt, views: 0, devices: [] };
+    if (cur.lastViewed && now - cur.lastViewed < 120000 && (cur.devices || []).slice(-1)[0] === device) return doc; // same visit
+    cur.views = (cur.views || 0) + 1;
+    cur.firstViewed = cur.firstViewed || now;
+    cur.lastViewed = now;
+    cur.devices = (cur.devices || []).concat(device).slice(-10);
+    doc.items[share.proposalId] = cur;
+    return doc;
+  });
+}
+async function shareStats(ownerId) {
+  if (ownerId) return ((await readWithTag(`data/share-stats/${safeId(ownerId)}.json`, { items: {} })).data.items) || {};
+  const files = [];
+  let cursor;
+  do { const r = await list({ prefix: "data/share-stats/", cursor, limit: 1000 }); r.blobs.forEach((b) => files.push(b.pathname)); cursor = r.hasMore ? r.cursor : null; } while (cursor);
+  const parts = await Promise.all(files.map((f) => readWithTag(f, { items: {} }).then((x) => x.data.items || {})));
+  return Object.assign({}, ...parts);
+}
+
+/* ---------- signed agreements ----------
+ *   data/agreements/<viewToken>.json   frozen copy of the signed proposal + signing record (never overwritten) */
+async function saveAgreement(viewToken, record) { await write(`data/agreements/${safeId(viewToken)}.json`, record); }
+async function getAgreement(viewToken) { return (await readWithTag(`data/agreements/${safeId(viewToken)}.json`, null)).data; }
+
+module.exports = { getSettings, saveSettings, userProposals, allProposals, mergeProposals, createShare, getShare, recordOpen, shareStats, saveAgreement, getAgreement };
