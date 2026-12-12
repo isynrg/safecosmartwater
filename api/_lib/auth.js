@@ -21,7 +21,7 @@ async function readJSON(path, fallback) {
     if (!r || !r.stream) return fallback;
     return JSON.parse(await new Response(r.stream).text());
   } catch (e) {
-    if (e && /not.?found/i.test(String(e.name || e.message))) return fallback;
+    if (e && /not.?found|does not exist/i.test(`${e.name} ${e.constructor && e.constructor.name} ${e.message}`)) return fallback;
     throw e;
   }
 }

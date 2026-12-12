@@ -5,8 +5,9 @@
  * Deleted proposals are kept as small tombstones { id, deleted: true, updated } so every device learns about it.
  * Writes use the blob's ETag (ifMatch) so simultaneous saves retry instead of overwriting each other.
  */
-const { put, get, head, list } = require("@vercel/blob");
-const notFound = (e) => e && /not.?found/i.test(String(e.name || e.message));
+const { put, get, head, list, BlobNotFoundError } = require("@vercel/blob");
+// The store reports a missing file as BlobNotFoundError ("The requested blob does not exist").
+const notFound = (e) => !!e && ((BlobNotFoundError && e instanceof BlobNotFoundError) || /not.?found|does not exist/i.test(`${e.name} ${e.constructor && e.constructor.name} ${e.message}`));
 
 /* Read a file plus the version tag that conditional saves (ifMatch) compare against.
  * The tag must come from head(): the download response's ETag header is a different value,
