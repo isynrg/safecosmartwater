@@ -3,9 +3,9 @@
  * and emails the homeowner and the office when email is set up.
  *  - Signed by a signed-in team member at the table: no token needed.
  *  - Signed remotely by the homeowner: the token from their link proves which proposal it is. */
-const A = require("../_lib/auth");
-const D = require("../_lib/store");
-const M = require("../_lib/mail");
+const A = require("../../auth");
+const D = require("../../store");
+const M = require("../../mail");
 const okEmail = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(e || "").trim());
 module.exports = async (req, res) => {
   A.noStore(res);

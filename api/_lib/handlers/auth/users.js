@@ -2,7 +2,7 @@
  * GET  /api/auth/users                       list the team
  * POST /api/auth/users { action, ... }       add | update | password | remove
  */
-const A = require("../_lib/auth");
+const A = require("../../auth");
 module.exports = async (req, res) => {
   A.noStore(res);
   const me = await A.currentUser(req);

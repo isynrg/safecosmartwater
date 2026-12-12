@@ -1,5 +1,5 @@
 /* POST /api/auth/login  { email, password, remember } */
-const A = require("../_lib/auth");
+const A = require("../../auth");
 module.exports = async (req, res) => {
   A.noStore(res);
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST" });

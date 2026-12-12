@@ -1,6 +1,6 @@
 /* PUT /api/data/settings { settings } — owners save company settings, products and pricing for the whole team. */
-const A = require("../_lib/auth");
-const D = require("../_lib/store");
+const A = require("../../auth");
+const D = require("../../store");
 module.exports = async (req, res) => {
   A.noStore(res);
   if (req.method !== "PUT" && req.method !== "POST") return res.status(405).json({ error: "Use PUT" });

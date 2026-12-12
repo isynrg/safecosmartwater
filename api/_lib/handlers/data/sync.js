@@ -1,7 +1,7 @@
 /* GET /api/data/sync — everything this person should have on their device:
  * company settings, plus their proposals (owners get the whole team's). */
-const A = require("../_lib/auth");
-const D = require("../_lib/store");
+const A = require("../../auth");
+const D = require("../../store");
 module.exports = async (req, res) => {
   A.noStore(res);
   const me = await A.currentUser(req);

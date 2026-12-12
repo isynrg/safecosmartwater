@@ -1,6 +1,6 @@
 /* POST /api/shares/create { proposalId, ownerId } — register a homeowner link so opens can be tracked. */
-const A = require("../_lib/auth");
-const D = require("../_lib/store");
+const A = require("../../auth");
+const D = require("../../store");
 module.exports = async (req, res) => {
   A.noStore(res);
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST" });

@@ -1,7 +1,7 @@
 /* POST /api/data/proposals { proposals: [...] } — save changed proposals (and deletions as tombstones).
  * Sales reps can save only their own proposals; owners can save anyone's. */
-const A = require("../_lib/auth");
-const D = require("../_lib/store");
+const A = require("../../auth");
+const D = require("../../store");
 const MAX = 400 * 1024; // per proposal, generous: signatures are small vector paths
 module.exports = async (req, res) => {
   A.noStore(res);

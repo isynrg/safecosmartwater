@@ -1,5 +1,5 @@
 /* GET /api/auth/log?months=2 — the sign-in sheet (owners only) */
-const A = require("../_lib/auth");
+const A = require("../../auth");
 module.exports = async (req, res) => {
   A.noStore(res);
   const me = await A.currentUser(req);

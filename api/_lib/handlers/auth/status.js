@@ -1,5 +1,5 @@
 /* GET /api/auth/status — is first-time setup needed, and is this browser signed in? */
-const A = require("../_lib/auth");
+const A = require("../../auth");
 module.exports = async (req, res) => {
   A.noStore(res);
   try {

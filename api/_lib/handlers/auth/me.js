@@ -1,5 +1,5 @@
 /* GET /api/auth/me — the signed-in person, or 401 */
-const A = require("../_lib/auth");
+const A = require("../../auth");
 module.exports = async (req, res) => {
   A.noStore(res);
   try {

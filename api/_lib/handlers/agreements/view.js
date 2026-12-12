@@ -1,6 +1,6 @@
 /* GET /api/agreements/view?t=<viewToken> — read-only signed agreement for the homeowner or office (public, unguessable link). */
-const A = require("../_lib/auth");
-const D = require("../_lib/store");
+const A = require("../../auth");
+const D = require("../../store");
 module.exports = async (req, res) => {
   A.noStore(res);
   const t = String((req.query && req.query.t) || "");
