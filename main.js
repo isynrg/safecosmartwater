@@ -208,6 +208,15 @@
     gsap.registerPlugin(ScrollTrigger);
     gsap.from(".hero__title .line > span", { yPercent: 110, duration: 1.3, ease: "expo.out", stagger: 0.12, delay: 0.15 });
     gsap.to(".hero .reveal", { opacity: 1, y: 0, duration: 1.2, ease: "expo.out", stagger: 0.1, delay: 0.45 });
+    // "Built for Better Living.": words rise in while Manrope's weight sweeps from thin to heavy
+    const live = $$(".live-title .lw > span");
+    if (live.length) {
+      gsap.set(live, { yPercent: 105, fontWeight: 200, letterSpacing: "0.02em", color: "#0CB6B2" });
+      gsap.timeline({ scrollTrigger: { trigger: ".live-title", start: "top 85%", once: true } })
+        .to(live, { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.12 })
+        .to(live, { fontWeight: 800, letterSpacing: "-0.04em", duration: 1.4, ease: "power3.inOut", stagger: 0.12 }, 0.15)
+        .to(live, { color: "#18252C", duration: 1.2, ease: "power2.out", stagger: 0.12 }, 0.6);
+    }
     ScrollTrigger.batch(".reveal:not(.hero .reveal)", {
       start: "top 88%",
       onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, overwrite: true }),

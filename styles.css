@@ -511,3 +511,8 @@ h1, h2, h3, .section__title, .hero__title, .results__title, .handoff__big, .stat
 .footer__fine { border-top-color: rgba(255,255,255,.12); }
 .footer__tag { grid-column: 1 / -1; order: -1; font-family: "Manrope", "Inter", sans-serif; font-size: clamp(28px, 4vw, 44px); font-weight: 800; letter-spacing: -0.035em; color: #fff; }
 .footer .family__label { color: #a3b4bc; }
+
+/* Contact headline: word-by-word reveal with a weight sweep (driven in main.js) */
+.live-title { font-weight: 800; }
+.live-title .lw { display: inline-block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; vertical-align: top; }
+.live-title .lw > span { display: inline-block; will-change: transform; }
