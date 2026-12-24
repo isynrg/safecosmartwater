@@ -37,10 +37,12 @@ button, input, textarea { font: inherit; color: inherit; }
 .center { text-align: center; margin-inline: auto; }
 
 .eyebrow {
-  font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--accent); margin-bottom: 14px;
+  font-size: 17px; font-weight: 600; letter-spacing: -0.01em;
+  color: #0066cc; margin-bottom: 12px;
 }
+.hero .eyebrow, .results .eyebrow, .section--dark .eyebrow, .area .eyebrow, .films .eyebrow { color: var(--accent-2); }
 .section__title {
+  text-wrap: balance;
   font-size: clamp(36px, 6vw, 72px); line-height: 1.04; font-weight: 700; letter-spacing: -0.035em;
 }
 .lead { font-size: clamp(18px, 2vw, 21px); color: var(--ink-2); max-width: 36em; margin-top: 20px; }
@@ -131,6 +133,12 @@ button, input, textarea { font: inherit; color: inherit; }
 .section--dark { background: #000; color: var(--ink-inv); }
 .section--soft { background: var(--bg-soft); }
 .section__head { text-align: center; margin-bottom: clamp(48px, 7vw, 80px); }
+/* Split head: label + title on the left, lead on the right, so sections don't all share one centred rhythm */
+.section__head--split { text-align: left; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: clamp(32px, 6vw, 96px); align-items: end; }
+.section__head--split .eyebrow { grid-column: 1 / -1; }
+.section__head--split .section__title { font-size: clamp(34px, 4.4vw, 52px); text-wrap: balance; }
+.section__head--split .lead { margin-top: 0; padding-bottom: 6px; }
+@media (max-width: 900px) { .section__head--split { grid-template-columns: minmax(0, 1fr); } .section__head--split .lead { margin-top: 20px; } }
 
 /* Bento */
 .bento { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
@@ -174,8 +182,8 @@ button, input, textarea { font: inherit; color: inherit; }
   position: relative; overflow: hidden;
 }
 .step__num { font-size: 13px; font-weight: 600; color: var(--ink-2); }
-.step__icon { width: 56px; height: 56px; border-radius: 16px; background: var(--grad); display: grid; place-items: center; margin: 40px 0 28px; box-shadow: 0 12px 28px -12px rgba(0,113,227,.7); }
-.step__icon svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.step__icon { width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg-soft); display: grid; place-items: center; margin: 40px 0 28px; }
+.step__icon svg { width: 26px; height: 26px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .step h3 { font-size: 28px; letter-spacing: -0.025em; margin-bottom: 10px; }
 .step p { color: var(--ink-2); font-size: 17px; }
 
@@ -283,10 +291,10 @@ button, input, textarea { font: inherit; color: inherit; }
 .results__line { font-size: clamp(22px, 3vw, 34px); font-weight: 600; letter-spacing: -0.02em; margin-top: 18px; color: #f5f5f7; }
 .results__line strong { color: var(--accent-2); }
 .results__fine { font-size: 13px; color: #86868b; margin-top: 16px; }
-.pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.pillar { position: relative; padding: 36px 32px 40px; border-radius: var(--radius); background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.1); transform-style: preserve-3d; }
-.pillar__icon { width: 52px; height: 52px; border-radius: 15px; background: var(--grad); display: grid; place-items: center; margin-bottom: 26px; box-shadow: 0 12px 28px -12px rgba(0,113,227,.8); }
-.pillar__icon svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); }
+.pillar { position: relative; padding: 28px 0 0; border-top: 1px solid rgba(255,255,255,.18); }
+.pillar__icon { display: block; width: 28px; height: 28px; margin-bottom: 22px; }
+.pillar__icon svg { width: 28px; height: 28px; fill: none; stroke: var(--accent-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .pillar h3 { font-size: 26px; letter-spacing: -0.025em; margin-bottom: 10px; }
 .pillar p { color: #a1a1a6; font-size: 17px; }
 @media (max-width: 900px) { .pillars { grid-template-columns: 1fr; } }
