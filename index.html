@@ -180,7 +180,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/img/hero-film-poster.webp" />
   <link rel="icon" type="image/png" href="assets/img/favicon.png" />
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
@@ -194,15 +194,15 @@
     <div class="nav__inner">
       <a href="#top" class="brand" aria-label="Safeco Servicing home"><img class="brand__mark" src="/assets/img/safeco-mark.png" alt="" width="32" height="32" /><span class="brand__lockup"><img class="brand__word brand__word--ondark" src="/assets/img/logo-word-ondark.png" alt="Safeco" width="96" height="16" /><img class="brand__word brand__word--onlight" src="/assets/img/logo-word-onlight.png" alt="" width="96" height="16" /><span class="brand__sub">Servicing</span></span></a>
       <nav class="nav__links" aria-label="Primary">
-        <a href="#results">How we partner</a>
-        <a href="#services">Services</a>
-        <a href="#standard">Our standard</a>
-        <a href="#installs">Installs</a>
+        <a href="#services">Home solutions</a>
         <a href="/smartwater">SmartWater</a>
-        <a href="#partners">Partners</a>
+        <a href="#results">Business partnerships</a>
+        <a href="#installs">Our work</a>
+        <a href="/service-area">Service area</a>
       </nav>
       <a href="tel:+19724722949" class="nav__phone">(972) 472-2949</a>
-      <a href="#partners" class="btn btn--small">Partner with us</a>
+      <a href="#contact" class="btn btn--small btn--line nav__quote" data-interest="Install">Free consultation</a>
+      <a href="#partners" class="btn btn--small">Become a partner</a>
       <button class="nav__toggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
     </div>
   </header>
@@ -216,17 +216,16 @@
         <canvas id="scene" aria-hidden="true"></canvas>
         <img class="hero__fallback" src="assets/img/hero-film-poster.webp" alt="" />
         <div class="hero__copy">
-          <p class="eyebrow reveal">Install &amp; service partner · Texas &amp; Oklahoma</p>
+          <p class="eyebrow reveal">Safeco Servicing · Built for Better Living</p>
           <h1 class="hero__title">
-            <span class="line"><span>From sale</span></span>
-            <span class="line"><span class="grad">to service.</span></span>
+            <span class="line"><span>Better homes.</span></span>
+            <span class="line"><span class="grad">Stronger businesses.</span></span>
           </h1>
-          <p class="hero__sub reveal">The crew behind home-service companies, builders and sales teams. Partner pricing, installs that fit your process, and proof on every job.</p>
+          <p class="hero__sub reveal">Premium home solutions for homeowners. Installation and fulfillment for the companies that sell them. One partner, from sale to service.</p>
           <div class="hero__cta reveal">
-            <a href="#partners" class="btn">Become a partner</a>
-            <a href="#results" class="link-arrow">See how it works</a>
+            <a href="#services" class="btn">Explore home solutions</a>
+            <a href="#results" class="btn btn--line">Become a Safeco partner</a>
           </div>
-          <p class="hero__homeowner reveal">Homeowner? <a href="#contact" data-interest="Install">Request an install</a> or <a href="/smartwater#book">book a free water test</a>.</p>
         </div>
         <p class="hero__end" aria-hidden="true">Every system, installed right.<br /><span class="grad">Welcome home.</span></p>
         <div class="scroll-cue" aria-hidden="true"><span></span></div>
@@ -236,59 +235,33 @@
     <!-- Statement -->
     <section class="statement">
       <p class="statement__text" data-words>
-        You don't change how you sell. We plug into your process, price you like a partner, and handle everything after the handshake: the install, the photos, the paperwork, the warranty, and the service call years from now.
+        We're not just improving homes. We're improving how you live: quality products, professional installation and dependable service, from the first consultation to every visit after.
       </p>
     </section>
 
-    <!-- Results -->
-    <section class="results" id="results">
+    <!-- Choose your path -->
+    <section class="paths" id="paths" aria-labelledby="paths-title">
       <div class="container">
-        <div class="results__hero">
-          <p class="eyebrow reveal">How we partner</p>
-          <h2 class="results__title reveal">You sell it.<br /><span class="grad">We'll take it from&nbsp;here.</span></h2>
-          <p class="results__sub reveal">Keep doing what you do best. Everything after the signature is on us, under your name.</p>
-        </div>
-
-        <div class="handoff reveal" role="group" aria-label="What you handle and what Safeco handles">
-          <div class="handoff__side">
-            <p class="handoff__who">Your side</p>
-            <p class="handoff__big">Make the sale.</p>
-            <p class="handoff__note">Your brand, your pricing, your CRM.</p>
-          </div>
-          <div class="handoff__wire" aria-hidden="true"><span class="handoff__pulse"></span></div>
-          <div class="handoff__side handoff__side--us">
-            <p class="handoff__who">Our side</p>
-            <ul class="handoff__list">
-              <li>Scheduling and arrival updates</li>
-              <li>A clean, checked install</li>
-              <li>Timeline photos of every job</li>
-              <li>Warranty handled</li>
-              <li>Service calls for years</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="results__cta reveal">
-          <a href="#partners" class="btn">Become a partner</a>
-          <p class="proof-pill">One partner did <strong>$2.1M in 3 months</strong> with Safeco. <span>Results vary by market and team.</span></p>
-        </div>
-
-        <div class="pillars">
-          <article class="pillar reveal">
-            <span class="pillar__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>
-            <h3>Partner pricing</h3>
-            <p>Special partner pricing on equipment and products, so you keep more margin and have more room to win the bid.</p>
-          </article>
-          <article class="pillar reveal">
-            <span class="pillar__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 17h6"/><circle cx="17" cy="7" r="3"/><circle cx="13" cy="17" r="3"/></svg></span>
-            <h3>Built around your process</h3>
-            <p>Your sales flow, your CRM, your brand, your checklist. We adjust to how your organization already works, so growth doesn't mean starting over.</p>
-          </article>
-          <article class="pillar reveal">
-            <span class="pillar__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
-            <h3>More income per client</h3>
-            <p>One visit, many trades. Add water, insulation, attic fans and solar services to every customer and turn single tickets into lifetime value.</p>
-          </article>
+        <h2 class="sr-only" id="paths-title">Choose your path</h2>
+        <div class="paths__grid">
+          <a class="path reveal" href="#services">
+            <img src="assets/img/hero-film-poster.webp" alt="" loading="lazy" width="1344" height="752" style="object-position: 50% 75%" />
+            <div class="path__copy">
+              <p class="path__who">For homeowners</p>
+              <h3>Your home should work better for you.</h3>
+              <p>Comfort, cleaner water and lower bills, installed by one crew that stays for service.</p>
+              <span class="path__cta">Explore home solutions</span>
+            </div>
+          </a>
+          <a class="path path--biz reveal" href="#results">
+            <img src="assets/img/dfw.webp" alt="" loading="lazy" width="1344" height="752" />
+            <div class="path__copy">
+              <p class="path__who">For businesses</p>
+              <h3>Scale your sales. Not your overhead.</h3>
+              <p>Installation, project coordination and service support for roofing, solar, HVAC and water companies.</p>
+              <span class="path__cta">Explore business partnerships</span>
+            </div>
+          </a>
         </div>
       </div>
     </section>
@@ -297,7 +270,7 @@
     <section class="section" id="services">
       <div class="container">
         <header class="section__head">
-          <p class="eyebrow reveal">What we install</p>
+          <p class="eyebrow reveal">Home solutions</p>
           <h2 class="section__title reveal">Every system a home needs.<br /><span class="muted">One crew you can trust.</span></h2>
         </header>
 
@@ -305,7 +278,7 @@
           <article class="tile tile--wide tile--dark reveal tilt">
             <div class="tile__copy">
               <h3>HVAC</h3>
-              <p>High-efficiency systems, sized right and installed clean. Replacements, new builds and service.</p>
+              <p><strong>Comfort without compromise.</strong> High-efficiency systems, sized right and installed clean. Replacements, new builds and service.</p>
               <a class="link-arrow tile__link" href="/services/hvac">HVAC details</a>
             </div>
             <img src="assets/img/hero.webp" alt="Modern HVAC condenser unit" loading="lazy" />
@@ -314,7 +287,7 @@
           <article class="tile reveal tilt">
             <div class="tile__copy">
               <h3>Insulation</h3>
-              <p>Blown-in insulation measured to the R-value, with the depth gauge in the photo to prove it.</p>
+              <p><strong>Stop letting comfort escape.</strong> Blown-in insulation measured to the R-value, with the depth gauge in the photo to prove it.</p>
               <a class="link-arrow tile__link" href="/services/insulation">Insulation details</a>
             </div>
             <img src="assets/img/installs/insulation-depth.webp" alt="Blown-in attic insulation with an R-value depth gauge, photographed on a Safeco install" loading="lazy" />
@@ -333,7 +306,7 @@
             <div class="tile__copy">
               <img class="tile__brand" src="/assets/img/brands/smartwater-onlight.png" alt="Safeco SmartWater Systems" width="200" height="61" loading="lazy" />
               <h3>Water treatment</h3>
-              <p>Whole-home softening, carbon filtration and reverse osmosis. Installed, demonstrated and documented, then serviced for years.</p>
+              <p><strong>Better water. Better living.</strong> Whole-home softening, carbon filtration and reverse osmosis. Installed, demonstrated and documented, then serviced for years.</p>
               <a class="link-arrow tile__link" href="/smartwater">Explore SmartWater</a>
               <a class="link-arrow tile__link" href="/services/water-treatment">Water treatment details</a>
             </div>
@@ -342,8 +315,8 @@
 
           <article class="tile tile--wide tile--solar reveal tilt">
             <div class="tile__copy">
-              <h3>Solar &amp; roofing support</h3>
-              <p>Solar installs and panel detach-and-reset, coordinated with roofing through our partner Golden Nail Roofing, so a re-roof never stalls a sale.</p>
+              <h3>Solar servicing &amp; roofing</h3>
+              <p><strong>Protect the investment you already made.</strong> Panel detach-and-reset, diagnostics and system service, coordinated with roofing through our partner Golden Nail Roofing.</p>
             </div>
             <img src="assets/img/installs/solar-aerial.webp" alt="Aerial view of a solar array on a Texas home" loading="lazy" />
           </article>
@@ -461,6 +434,59 @@
           <iframe class="showcase__frame" src="https://trusty.app/companies/safeco-servicing" title="Safeco Servicing install showcase on Trusty" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
         </div>
         <p class="showcase__cta reveal"><a class="link-arrow" href="https://trusty.app/companies/safeco-servicing" target="_blank" rel="noopener">Browse every project on Trusty</a></p>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="results" id="results">
+      <div class="container">
+        <div class="results__hero">
+          <p class="eyebrow reveal">Safeco Business Partnerships · From sale to service</p>
+          <h2 class="results__title reveal">You sell it.<br /><span class="grad">We'll take it from&nbsp;here.</span></h2>
+          <p class="results__sub reveal">You close the deals. We handle the install, the paperwork and the service calls, under your name, so fulfillment never caps what you can sell.</p>
+        </div>
+
+        <div class="handoff reveal" role="group" aria-label="What you handle and what Safeco handles">
+          <div class="handoff__side">
+            <p class="handoff__who">Your side</p>
+            <p class="handoff__big">Make the sale.</p>
+            <p class="handoff__note">Your brand, your pricing, your CRM.</p>
+          </div>
+          <div class="handoff__wire" aria-hidden="true"><span class="handoff__pulse"></span></div>
+          <div class="handoff__side handoff__side--us">
+            <p class="handoff__who">Our side</p>
+            <ul class="handoff__list">
+              <li>Scheduling and arrival updates</li>
+              <li>A clean, checked install</li>
+              <li>Timeline photos of every job</li>
+              <li>Warranty handled</li>
+              <li>Service calls for years</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="results__cta reveal">
+          <a href="#partners" class="btn">Apply to become a partner</a>
+          <p class="proof-pill">One partner did <strong>$2.1M in 3 months</strong> with Safeco. <span>Results vary by market and team.</span></p>
+        </div>
+
+        <div class="pillars">
+          <article class="pillar reveal">
+            <span class="pillar__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>
+            <h3>Partner pricing</h3>
+            <p>Special partner pricing on equipment and products, so you keep more margin and have more room to win the bid.</p>
+          </article>
+          <article class="pillar reveal">
+            <span class="pillar__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 17h6"/><circle cx="17" cy="7" r="3"/><circle cx="13" cy="17" r="3"/></svg></span>
+            <h3>Built around your process</h3>
+            <p>Your sales flow, your CRM, your brand, your checklist. We adjust to how your organization already works, so growth doesn't mean starting over.</p>
+          </article>
+          <article class="pillar reveal">
+            <span class="pillar__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+            <h3>More income per client</h3>
+            <p>One visit, many trades. Add water, insulation, attic fans and solar services to every customer and turn single tickets into lifetime value.</p>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -638,8 +664,8 @@
     <section class="section section--soft" id="contact">
       <div class="container contact">
         <div class="contact__copy">
-          <h2 class="section__title reveal">Let's grow together.</h2>
-          <p class="lead reveal">Tell us about your business or the job you need done. We'll get back to you within one business day.</p>
+          <h2 class="section__title reveal">Better starts here.</h2>
+          <p class="lead reveal">Improving your home or growing your business, tell us what you need and we'll call you back. Homeowners: pick your service. Companies: pick "Dealer".</p>
           <div class="contact__direct reveal">
             <a href="tel:+19724722949"><small>Call</small>(972) 472-2949</a>
             <p><small>Email</small><a class="contact__mail" href="mailto:service@safecopro.com">service@safecopro.com</a></p>
@@ -660,21 +686,23 @@
 
   <footer class="footer">
     <div class="container footer__inner">
-      <a href="#top" class="brand brand--light" aria-label="Safeco Servicing home"><img class="brand__mark" src="/assets/img/safeco-mark.png" alt="" width="32" height="32" /><span class="brand__lockup"><img class="brand__word brand__word--ondark" src="/assets/img/logo-word-ondark.png" alt="Safeco" width="96" height="16" /><img class="brand__word brand__word--onlight" src="/assets/img/logo-word-onlight.png" alt="" width="96" height="16" /><span class="brand__sub">Servicing</span></span></a>
+      <a href="#top" class="brand" aria-label="Safeco Servicing home"><img class="brand__mark" src="/assets/img/safeco-mark.png" alt="" width="32" height="32" /><span class="brand__lockup"><img class="brand__word brand__word--ondark" src="/assets/img/logo-word-ondark.png" alt="Safeco" width="96" height="16" /><img class="brand__word brand__word--onlight" src="/assets/img/logo-word-onlight.png" alt="" width="96" height="16" /><span class="brand__sub">Servicing</span></span></a>
+      <p class="footer__tag">Built for Better Living.</p>
       <nav aria-label="Footer">
-        <a href="#services">Services</a>
+        <a href="#services">Home solutions</a>
         <a href="#standard">Our standard</a>
         <a href="#installs">Installs</a>
         <a href="https://floquote.pro" target="_blank" rel="noopener">FloQuote.pro</a>
         <a href="/smartwater">SmartWater</a>
-        <a href="#partners">Dealers &amp; Affiliates</a>
+        <a href="#results">Business partnerships</a>
+        <a href="#partners">Dealers &amp; affiliates</a>
         <a href="/service-area">Service area</a>
       </nav>
       <div class="family">
         <span class="family__label">The Safeco family</span>
-        <a href="/" aria-label="Safeco Servicing"><img src="/assets/img/logo-safeco-servicing-onlight.png" alt="Safeco Servicing" height="34" loading="lazy" /></a>
-        <a href="/smartwater" aria-label="Safeco SmartWater Systems"><img src="/assets/img/brands/smartwater-onlight.png" alt="Safeco SmartWater Systems" height="30" loading="lazy" /></a>
-        <a href="https://floquote.pro" target="_blank" rel="noopener" aria-label="FloQuote"><img src="/assets/img/brands/floquote-onlight.png" alt="FloQuote" height="40" loading="lazy" /></a>
+        <a href="/" aria-label="Safeco Servicing"><img src="/assets/img/logo-safeco-servicing.png" alt="Safeco Servicing" height="34" loading="lazy" /></a>
+        <a href="/smartwater" aria-label="Safeco SmartWater Systems"><img src="/assets/img/brands/smartwater-ondark.png" alt="Safeco SmartWater Systems" height="30" loading="lazy" /></a>
+        <a href="https://floquote.pro" target="_blank" rel="noopener" aria-label="FloQuote"><img src="/assets/img/brands/floquote-ondark.png" alt="FloQuote" height="40" loading="lazy" /></a>
       </div>
       <p class="footer__fine">2300 Valley View Ln, Irving, TX 75062 · <a href="tel:+19724722949">(972) 472-2949</a> · <a href="mailto:service@safecopro.com">service@safecopro.com</a> · Serving Texas &amp; Oklahoma · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms</a><br />© <span id="year"></span> Safeco Servicing LLC. All rights reserved.</p>
     </div>
