@@ -7,6 +7,8 @@
   --navy: #0f2f4b;
   --aqua: #3ad6e0;
   --aqua-2: #7beaf0;
+  --aqua-ink: #08747c; /* teal for small text on light backgrounds (5:1+) */
+  --muted-ink: #53636f; /* grey for small print on light backgrounds (5.8:1) */
   --ice: #e8f7fb;
   --paper: #f4f8fa;
   --white: #ffffff;
@@ -171,6 +173,7 @@ p { margin: 0; }
 .chapter-num { font-size: .74rem; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: var(--aqua); }
 .chapter-head h2 { font-size: clamp(2.3rem, 5.4vw, 4.6rem); font-weight: 800; letter-spacing: -.035em; }
 .chapter-head h2 em { color: var(--aqua); }
+.index .chapter-num, .home .chapter-num, .system .chapter-num { color: var(--aqua-ink); }
 
 /* ---------- journey ---------- */
 .journey { position: relative; display: grid; grid-template-columns: 1fr 1fr; background: var(--ink); color: var(--white); }
@@ -300,7 +303,7 @@ p { margin: 0; }
 .ccard p { font-size: .92rem; color: var(--text-soft); line-height: 1.55; }
 .ccard__limits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: .2rem; }
 .ccard__limits div { background: var(--paper); border-radius: 10px; padding: 9px 10px; }
-.ccard__limits small { display: block; font-size: .64rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ccard__limits small { display: block; font-size: .64rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-ink); }
 .ccard__limits b { font-size: .9rem; }
 .ccard__limits div.ewg b { color: var(--warn); }
 .ccard__fix { font-size: .8rem; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 6px; }
@@ -369,7 +372,7 @@ p { margin: 0; }
 .stab.is-on i { background: var(--aqua); color: var(--ink); }
 .stages__panel { background: var(--white); border-radius: 22px; padding: 28px; border: 1px solid #e3edf2; min-height: 290px; }
 .stages__panel h3 { font-size: 1.7rem; margin-bottom: .3rem; }
-.stages__panel .where { font-size: .74rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--aqua); display: block; margin-bottom: .9rem; }
+.stages__panel .where { font-size: .74rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--aqua-ink); display: block; margin-bottom: .9rem; }
 .stages__panel p { color: var(--text-soft); margin-bottom: 1rem; }
 .stages__panel ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .stages__panel li { font-size: .78rem; font-weight: 700; padding: 6px 10px; border-radius: 999px; background: var(--ice); color: var(--navy); }
@@ -469,7 +472,7 @@ p { margin: 0; }
 .pill span { display: inline-block; padding: .6em 1.1em; border-radius: 999px; border: 1.5px solid #d6e2ea; font-size: .86rem; color: var(--text-soft); transition: .2s; }
 .pill input:checked + span { background: var(--ink); color: var(--white); border-color: var(--ink); }
 .pill input:focus-visible + span { box-shadow: 0 0 0 3px rgba(58,214,224,.5); }
-.form__legal { font-size: .7rem; color: var(--muted); line-height: 1.45; }
+.form__legal { font-size: .7rem; color: var(--muted-ink); line-height: 1.45; }
 .form--embed { display: block; }
 .form__embed { min-height: 460px; margin: 6px 0 10px; }
 .form__done { position: absolute; inset: 0; background: var(--white); border-radius: 26px; display: grid; place-content: center; justify-items: center; text-align: center; gap: 12px; padding: 30px; animation: panelIn .6s var(--ease); }
@@ -504,3 +507,7 @@ p { margin: 0; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   html { scroll-behavior: auto; }
 }
+
+/* Keep decorative ripples, chips and glows from widening the page on small phones.
+   Clipped per section so the pinned (sticky) scenes keep working. */
+.hero, .journey, .system { overflow-x: clip; }

@@ -388,11 +388,11 @@ button, input, textarea { font: inherit; color: inherit; }
 @media (max-width: 900px) {
   .nav__links {
     position: fixed; inset: 52px 0 auto; flex-direction: column; gap: 0; padding: 8px 24px 24px;
-    background: inherit; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    font-size: 22px; font-weight: 600; transform: translateY(-8px); opacity: 0; pointer-events: none; transition: all .4s var(--ease);
+    background: #000; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    font-size: 22px; font-weight: 600; transform: translateY(-8px); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s var(--ease), transform .4s var(--ease), visibility 0s linear .4s;
   }
   .nav.is-open { background: rgba(0,0,0,.92); color: var(--ink-inv); }
-  .nav.is-open .nav__links { opacity: 1; transform: none; pointer-events: auto; }
+  .nav.is-open .nav__links { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition-delay: 0s; }
   .nav__links a { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
   .nav__toggle { display: block; margin-left: 8px; }
   .nav .btn--small { margin-left: auto; }
