@@ -35,7 +35,7 @@
     nav.classList.remove("is-open");
     toggle.setAttribute("aria-expanded", "false");
   }));
-  const darkSections = $$(".hero, .statement, .paths, .results, .zoom, .films, .section--dark, .area, .finale, .footer");
+  const darkSections = $$(".hero, .panel--dark, .results, .section--dark, .footer");
   let lastY = window.scrollY;
   const progressBar = $(".progress span");
 
@@ -57,10 +57,11 @@
 
   // ---- Statement: words light up as you scroll -------------------------------
   const statement = $("[data-words]");
-  statement.innerHTML = statement.textContent.trim().split(/\s+/)
+  if (statement) statement.innerHTML = statement.textContent.trim().split(/\s+/)
     .map((w) => `<span class="w">${w}</span>`).join(" ");
-  const words = $$(".w", statement);
+  const words = statement ? $$(".w", statement) : [];
   function onScrollStatement() {
+    if (!statement) return;
     const r = statement.getBoundingClientRect();
     const vh = window.innerHeight;
     const p = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.35));
@@ -74,6 +75,7 @@
   const zoomImg = $(".zoom__frame img");
   const zoomCap = $(".zoom__caption");
   function onScrollZoom() {
+    if (!zoom) return;
     const p = stickyProgress(zoom);
     const e = 1 - Math.pow(1 - clamp(p / 0.6), 3); // ease-out over first 60%
     const small = window.innerWidth < 900 ? [82, 50] : [56, 56];
@@ -91,10 +93,12 @@
   const track = $(".process__track");
   let trackDist = 0;
   function sizeProcess() {
+    if (!process) return;
     trackDist = Math.max(0, track.scrollWidth - window.innerWidth);
     process.style.height = `${window.innerHeight + trackDist}px`;
   }
   function onScrollProcess() {
+    if (!process) return;
     track.style.transform = `translate3d(${-trackDist * stickyProgress(process)}px,0,0)`;
   }
 
@@ -102,6 +106,7 @@
   const areaBg = $(".area__bg");
   const area = $(".area");
   function onScrollArea() {
+    if (!area) return;
     const r = area.getBoundingClientRect();
     const p = clamp((window.innerHeight - r.top) / (window.innerHeight + r.height));
     areaBg.style.transform = `translate3d(0,${(p - 0.5) * -14}%,0) scale(1.05)`;
@@ -112,6 +117,7 @@
   const counter = $("[data-count]");
   let counted = false;
   function onScrollDevice() {
+    if (!device) return;
     const r = device.getBoundingClientRect();
     const vh = window.innerHeight;
     const p = clamp((vh - r.top) / (vh * 0.9));
@@ -224,6 +230,12 @@
         .fromTo(".footer__tag-text", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", ease: "none" }, 0)
         .fromTo(".footer__line", { scaleX: 0 }, { scaleX: 1, ease: "none" }, 0.1);
     }
+    $$(".panel").forEach((pn) => {
+      gsap.fromTo($(".panel__img", pn), { scale: 1.14 }, { scale: 1, ease: "none",
+        scrollTrigger: { trigger: pn, start: "top bottom", end: "top top", scrub: true } });
+      gsap.from([$(".panel__top", pn), $(".panel__cta", pn)], { opacity: 0, y: 36, duration: 1.1, ease: "expo.out", stagger: 0.12,
+        scrollTrigger: { trigger: pn, start: "top 65%" } });
+    });
     ScrollTrigger.batch(".reveal:not(.hero .reveal)", {
       start: "top 88%",
       onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, overwrite: true }),

@@ -180,7 +180,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@200..800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/img/hero-film-poster.webp" />
   <link rel="icon" type="image/png" href="assets/img/favicon.png" />
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" />
@@ -223,8 +223,8 @@
           </h1>
           <p class="hero__sub reveal">Premium home solutions for homeowners. Installation and fulfillment for the companies that sell them. One partner, from sale to service.</p>
           <div class="hero__cta reveal">
-            <a href="#services" class="btn">Explore home solutions</a>
-            <a href="#results" class="btn btn--line">Become a Safeco partner</a>
+            <a href="#services" class="pbtn pbtn--solid">Explore home solutions</a>
+            <a href="#business" class="pbtn pbtn--ghost">Become a Safeco partner</a>
           </div>
         </div>
         <p class="hero__end" aria-hidden="true">Every system, installed right.<br /><span class="grad">Welcome home.</span></p>
@@ -232,168 +232,77 @@
       </div>
     </section>
 
-    <!-- Statement -->
-    <section class="statement">
-      <p class="statement__text" data-words>
-        We're not just improving homes. We're improving how you live: quality products, professional installation and dependable service, from the first consultation to every visit after.
-      </p>
-    </section>
-
-    <!-- Choose your path -->
-    <section class="paths" id="paths" aria-labelledby="paths-title">
-      <div class="container">
-        <h2 class="sr-only" id="paths-title">Choose your path</h2>
-        <div class="paths__grid">
-          <a class="path reveal" href="#services">
-            <img src="assets/img/hero-film-poster.webp" alt="" loading="lazy" width="1344" height="752" style="object-position: 50% 75%" />
-            <div class="path__copy">
-              <p class="path__who">For homeowners</p>
-              <h3>Your home should work better for you.</h3>
-              <p>Comfort, cleaner water and lower bills, installed by one crew that stays for service.</p>
-              <span class="path__cta">Explore home solutions</span>
-            </div>
-          </a>
-          <a class="path path--biz reveal" href="#results">
-            <img src="assets/img/dfw.webp" alt="" loading="lazy" width="1344" height="752" />
-            <div class="path__copy">
-              <p class="path__who">For businesses</p>
-              <h3>Scale your sales. Not your overhead.</h3>
-              <p>Installation, project coordination and service support for roofing, solar, HVAC and water companies.</p>
-              <span class="path__cta">Explore business partnerships</span>
-            </div>
-          </a>
-        </div>
+    <!-- Full-screen panels -->
+    <section class="panel panel--dark" id="services" aria-labelledby="services-t">
+      <img class="panel__img" src="assets/img/hero.webp" alt="High-efficiency HVAC condenser" loading="lazy" />
+      <div class="panel__top">
+        <p class="panel__kicker">HVAC</p>
+        <h2 class="panel__title" id="services-t">Comfort without compromise.</h2>
+        <p class="panel__sub">Sized right, installed clean, serviced for years.</p>
+      </div>
+      <div class="panel__cta">
+        <a class="pbtn pbtn--solid" href="#contact" data-interest="Install">Get a free consultation</a>
+        <a class="pbtn pbtn--ghost" href="/services/hvac">Learn more</a>
       </div>
     </section>
-
-    <!-- Services bento -->
-    <section class="section" id="services">
-      <div class="container">
-        <header class="section__head">
-          <p class="eyebrow reveal">Home solutions</p>
-          <h2 class="section__title reveal">Every system a home needs.<br /><span class="muted">One crew you can trust.</span></h2>
-        </header>
-
-        <div class="bento">
-          <article class="tile tile--wide tile--dark reveal tilt">
-            <div class="tile__copy">
-              <h3>HVAC</h3>
-              <p><strong>Comfort without compromise.</strong> High-efficiency systems, sized right and installed clean. Replacements, new builds and service.</p>
-              <a class="link-arrow tile__link" href="/services/hvac">HVAC details</a>
-            </div>
-            <img src="assets/img/hero.webp" alt="Modern HVAC condenser unit" loading="lazy" />
-          </article>
-
-          <article class="tile reveal tilt">
-            <div class="tile__copy">
-              <h3>Insulation</h3>
-              <p><strong>Stop letting comfort escape.</strong> Blown-in insulation measured to the R-value, with the depth gauge in the photo to prove it.</p>
-              <a class="link-arrow tile__link" href="/services/insulation">Insulation details</a>
-            </div>
-            <img src="assets/img/installs/insulation-depth.webp" alt="Blown-in attic insulation with an R-value depth gauge, photographed on a Safeco install" loading="lazy" />
-          </article>
-
-          <article class="tile reveal tilt">
-            <div class="tile__copy">
-              <h3>Solar attic fans</h3>
-              <p>Sun-powered ventilation that pulls heat out of the attic and runs for free.</p>
-              <a class="link-arrow tile__link" href="/services/solar-attic-fans">Solar attic fan details</a>
-            </div>
-            <img src="assets/img/installs/attic-fan-install.webp" alt="Solar attic fan freshly installed on a shingle roof by a Safeco tech" loading="lazy" />
-          </article>
-
-          <article class="tile tile--wide tile--light reveal tilt">
-            <div class="tile__copy">
-              <img class="tile__brand" src="/assets/img/brands/smartwater-onlight.png" alt="Safeco SmartWater Systems" width="200" height="61" loading="lazy" />
-              <h3>Water treatment</h3>
-              <p><strong>Better water. Better living.</strong> Whole-home softening, carbon filtration and reverse osmosis. Installed, demonstrated and documented, then serviced for years.</p>
-              <a class="link-arrow tile__link" href="/smartwater">Explore SmartWater</a>
-              <a class="link-arrow tile__link" href="/services/water-treatment">Water treatment details</a>
-            </div>
-            <img src="assets/media/cover-film.jpg" alt="Safeco SmartWater softener and reverse osmosis system" loading="lazy" />
-          </article>
-
-          <article class="tile tile--wide tile--solar reveal tilt">
-            <div class="tile__copy">
-              <h3>Solar servicing &amp; roofing</h3>
-              <p><strong>Protect the investment you already made.</strong> Panel detach-and-reset, diagnostics and system service, coordinated with roofing through our partner Golden Nail Roofing.</p>
-            </div>
-            <img src="assets/img/installs/solar-aerial.webp" alt="Aerial view of a solar array on a Texas home" loading="lazy" />
-          </article>
-        </div>
+    <section class="panel panel--light" id="smartwater" aria-labelledby="smartwater-t">
+      <img class="panel__img" src="assets/img/water.webp" alt="Safeco SmartWater softener and filtration system" loading="lazy" />
+      <div class="panel__top">
+        <p class="panel__kicker">Safeco SmartWater</p>
+        <h2 class="panel__title" id="smartwater-t">Better water. Better living.</h2>
+        <p class="panel__sub">Softening, filtration and drinking water for the whole home.</p>
+      </div>
+      <div class="panel__cta">
+        <a class="pbtn pbtn--solid" href="/smartwater#book">Book a free water test</a>
+        <a class="pbtn pbtn--ghost" href="/smartwater">Explore SmartWater</a>
       </div>
     </section>
-
-    <!-- Zoom image -->
-    <section class="zoom" aria-label="Our installers at work">
-      <div class="zoom__sticky">
-        <div class="zoom__frame">
-          <img src="assets/img/technician.webp" alt="Technician installing an HVAC unit at a Texas home" loading="lazy" />
-        </div>
-        <h2 class="zoom__caption">Installed by pros.<br />Documented like pros.</h2>
+    <section class="panel panel--dark" id="insulation" aria-labelledby="insulation-t">
+      <img class="panel__img" src="assets/img/insulation.webp" alt="Attic with fresh blown-in insulation" loading="lazy" />
+      <div class="panel__top">
+        <p class="panel__kicker">Insulation</p>
+        <h2 class="panel__title" id="insulation-t">Stop letting comfort escape.</h2>
+        <p class="panel__sub">Blown-in insulation, measured to the R-value.</p>
+      </div>
+      <div class="panel__cta">
+        <a class="pbtn pbtn--solid" href="#contact" data-interest="Install">Get a free consultation</a>
+        <a class="pbtn pbtn--ghost" href="/services/insulation">Learn more</a>
       </div>
     </section>
-
-    <!-- The Safeco Standard -->
-    <section class="section standard" id="standard">
-      <div class="container">
-        <header class="section__head section__head--split">
-          <p class="eyebrow reveal">The Safeco Standard</p>
-          <h2 class="section__title reveal">Your name is on the job. We treat it that way.</h2>
-          <p class="lead reveal">Every install follows the same playbook, built with our partners, so your customers get the same experience whether it's your first job with us or your five-hundredth.</p>
-        </header>
-        <ol class="standard__grid">
-          <li class="std reveal">
-            <span class="std__n">01</span>
-            <h3>Real arrival times</h3>
-            <p>A two-hour window, plus live arrival updates to you and your team. No guessing.</p>
-          </li>
-          <li class="std reveal">
-            <span class="std__n">02</span>
-            <h3>Clean, careful installs</h3>
-            <p>Equipment placed right the first time, homeowners' belongings respected, and the work area left cleaner than we found it.</p>
-          </li>
-          <li class="std reveal">
-            <span class="std__n">03</span>
-            <h3>Photo-documented</h3>
-            <p>Equipment, serial numbers, connections, fittings and site conditions. Close-up and wide, in your project timeline.</p>
-          </li>
-          <li class="std reveal">
-            <span class="std__n">04</span>
-            <h3>Homeowner walkthrough</h3>
-            <p>We demonstrate the system before we leave: how it runs, how to maintain it, and when filters are due.</p>
-          </li>
-          <li class="std reveal">
-            <span class="std__n">05</span>
-            <h3>Checklist &amp; sign-off</h3>
-            <p>We review a completion checklist with the homeowner and resolve concerns on-site, so paperwork and payment move fast.</p>
-          </li>
-          <li class="std reveal">
-            <span class="std__n">06</span>
-            <h3>Warranty, handled</h3>
-            <p>Manufacturer and labor warranties registered and on file, with one number for every service question after.</p>
-          </li>
-        </ol>
+    <section class="panel panel--dark" id="solar" aria-labelledby="solar-t">
+      <img class="panel__img" src="assets/img/solar.webp" alt="North Texas home with solar panels at dusk" loading="lazy" />
+      <div class="panel__top">
+        <p class="panel__kicker">Solar servicing</p>
+        <h2 class="panel__title" id="solar-t">Protect the investment you already made.</h2>
+        <p class="panel__sub">Panel detach and reset, diagnostics and system service.</p>
+      </div>
+      <div class="panel__cta">
+        <a class="pbtn pbtn--solid" href="#contact" data-interest="Install">Schedule service</a>
+        <a class="pbtn pbtn--ghost" href="#contact">Get a free consultation</a>
       </div>
     </section>
-
-    <!-- Brand films -->
-    <section class="films" aria-label="Safeco in action">
-      <div class="container films__inner">
-        <div class="films__copy">
-          <p class="eyebrow reveal">See it in action</p>
-          <h2 class="section__title reveal">Real homes.<br />Real installs.</h2>
-          <p class="lead reveal">From the first test at the kitchen sink to a finished system in the utility room, this is what your customers experience with Safeco.</p>
-          <a class="link-arrow reveal" href="/smartwater">See the SmartWater story</a>
-        </div>
-        <div class="films__reels">
-          <figure class="reel reveal">
-            <video src="assets/media/safeco-spot.mp4" poster="assets/media/safeco-spot.jpg" muted loop playsinline preload="none" aria-label="Family enjoying filtered water at home"></video>
-          </figure>
-          <figure class="reel reel--offset reveal">
-            <video src="assets/media/install.mp4" poster="assets/media/install.jpg" muted loop playsinline preload="none" aria-label="Safeco technician installing a water softener"></video>
-          </figure>
-        </div>
+    <section class="panel panel--dark" id="attic-fans" aria-labelledby="attic-fans-t">
+      <img class="panel__img" src="assets/img/attic-fan.webp" alt="Solar attic fan on a shingle roof" loading="lazy" />
+      <div class="panel__top">
+        <p class="panel__kicker">Solar attic fans</p>
+        <h2 class="panel__title" id="attic-fans-t">Pull the heat out of your attic.</h2>
+        <p class="panel__sub">Sun-powered ventilation that runs for free.</p>
+      </div>
+      <div class="panel__cta">
+        <a class="pbtn pbtn--solid" href="#contact" data-interest="Install">Get a free consultation</a>
+        <a class="pbtn pbtn--ghost" href="/services/solar-attic-fans">Learn more</a>
+      </div>
+    </section>
+    <section class="panel panel--dark" id="business" aria-labelledby="business-t">
+      <img class="panel__img" src="assets/img/dfw.webp" alt="Dallas-Fort Worth neighborhoods at dusk" loading="lazy" />
+      <div class="panel__top">
+        <p class="panel__kicker">Safeco Business Partnerships</p>
+        <h2 class="panel__title" id="business-t">Scale your sales. Not your overhead.</h2>
+        <p class="panel__sub">You close the deals. We install, document and service them under your name.</p>
+      </div>
+      <div class="panel__cta">
+        <a class="pbtn pbtn--solid" href="#partners">Become a partner</a>
+        <a class="pbtn pbtn--ghost" href="#results">How it works</a>
       </div>
     </section>
 
@@ -490,123 +399,6 @@
       </div>
     </section>
 
-    <!-- Process: horizontal scroll -->
-    <section class="process" id="process">
-      <div class="process__sticky">
-        <header class="process__head container">
-          <p class="eyebrow">How it works</p>
-          <h2 class="section__title">We fit your process.<br /><span class="muted">Not the other way around.</span></h2>
-        </header>
-        <div class="process__track">
-          <article class="step">
-            <span class="step__num">01</span>
-            <div class="step__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
-            </div>
-            <h3>You sell</h3>
-            <p>Close the job under your brand, in your CRM, your way, with partner pricing and FloQuote behind you.</p>
-          </article>
-          <article class="step">
-            <span class="step__num">02</span>
-            <div class="step__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-            </div>
-            <h3>We schedule</h3>
-            <p>Fast scheduling, a two-hour window and real arrival-time updates to your team.</p>
-          </article>
-          <article class="step">
-            <span class="step__num">03</span>
-            <div class="step__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>
-            </div>
-            <h3>We install</h3>
-            <p>Clean job sites, placed-right equipment and a completion checklist before the crew leaves.</p>
-          </article>
-          <article class="step">
-            <span class="step__num">04</span>
-            <div class="step__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
-            </div>
-            <h3>Timeline photos</h3>
-            <p>Before, during and after: serials, connections and site conditions, shared with you and your customer.</p>
-          </article>
-          <article class="step">
-            <span class="step__num">05</span>
-            <div class="step__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
-            </div>
-            <h3>Sign-off</h3>
-            <p>Homeowner walkthrough, completion checklist and authorization, all before the truck leaves.</p>
-          </article>
-          <article class="step">
-            <span class="step__num">06</span>
-            <div class="step__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
-            </div>
-            <h3>Warranties</h3>
-            <p>Manufacturer and labor warranties registered, with materials and specs on file.</p>
-          </article>
-          <article class="step">
-            <span class="step__num">07</span>
-            <div class="step__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0-9-9"/><path d="M3 21v-6h6"/><path d="M12 7v5l3 2"/></svg>
-            </div>
-            <h3>Ongoing service</h3>
-            <p>Filter changes, check-ups and service calls for years. Your customers stay yours.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Software -->
-    <section class="section section--dark" id="software">
-      <div class="container software">
-        <div class="software__copy">
-          <p class="eyebrow reveal">Our own software</p>
-          <img class="software__brand reveal" src="/assets/img/brands/floquote-ondark.png" alt="FloQuote: Present, Propose, Close" width="280" height="82" loading="lazy" />
-          <h2 class="section__title reveal">We build the tools<br />we work with.</h2>
-          <p class="lead reveal">When off-the-shelf didn't cut it, we built our own. <strong>FloQuote.pro</strong> turns site details into accurate, professional proposals in minutes. Partner pricing, financing options and e-signature are built in, so our partners close faster and bigger.</p>
-          <a class="link-arrow reveal" href="https://floquote.pro" target="_blank" rel="noopener">Visit FloQuote.pro</a>
-        </div>
-        <div class="device reveal" aria-label="FloQuote.pro preview">
-          <div class="device__screen">
-            <div class="fq__bar"><span></span><span></span><span></span><em>floquote.pro</em></div>
-            <div class="fq">
-              <div class="fq__head">
-                <div>
-                  <small>Proposal #2048</small>
-                  <strong>Whole-Home Water + HVAC</strong>
-                </div>
-                <span class="fq__badge">Signed</span>
-              </div>
-              <ul class="fq__lines">
-                <li><span>Softener + RO</span><span class="fq__bar-fill" style="--w:82%"></span></li>
-                <li><span>3-ton HVAC</span><span class="fq__bar-fill" style="--w:64%"></span></li>
-                <li><span>Labor</span><span class="fq__bar-fill" style="--w:38%"></span></li>
-                <li><span>Warranty</span><span class="fq__bar-fill" style="--w:22%"></span></li>
-              </ul>
-              <div class="fq__total"><span>Status</span><strong>Ready to sign</strong></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Service area -->
-    <section class="area" id="area">
-      <div class="area__bg"><img src="assets/img/dfw.webp" alt="Dallas–Fort Worth neighborhood at dusk" loading="lazy" /></div>
-      <div class="area__copy container">
-        <p class="eyebrow reveal">Service area</p>
-        <h2 class="section__title reveal">Headquartered in Irving.<br />Installing across Texas &amp; Oklahoma.</h2>
-        <div class="stats">
-          <div class="stat reveal"><strong>DFW</strong><span>Headquarters &amp; core market</span></div>
-          <div class="stat reveal"><strong>TX + OK</strong><span>Crews from Celina to San Antonio, Tyler to Odessa, and Oklahoma City</span></div>
-          <div class="stat reveal"><strong>4 trades</strong><span>HVAC, insulation, solar attic fans and water treatment, plus solar &amp; roofing support</span></div>
-        </div>
-        <p class="area__cities reveal"><a href="/areas/irving">Irving</a> · <a href="/areas/dallas">Dallas</a> · <a href="/areas/fort-worth">Fort Worth</a> · <a href="/areas/arlington">Arlington</a> · <a href="/areas/grand-prairie">Grand Prairie</a> · <a href="/areas/frisco">Frisco</a> · <a href="/areas/celina">Celina</a> · <a href="/areas/oklahoma-city">Oklahoma City</a> · <a href="/service-area">All areas</a></p>
-      </div>
-    </section>
-
     <!-- Partners -->
     <section class="section" id="partners">
       <div class="container">
@@ -626,7 +418,7 @@
 
         <div class="partner-grid">
           <article class="partner reveal tilt">
-            <img src="assets/img/installs/solar-aerial.webp" alt="Aerial view of a Texas home with a Safeco solar install" width="750" height="1000" loading="lazy" style="object-position: 40% 62%" />
+            <img src="assets/img/partners.webp" alt="Two business partners shaking hands" width="1168" height="880" loading="lazy" />
             <div class="partner__body">
               <p class="eyebrow">For businesses</p>
               <h3>Become a dealer</h3>
@@ -642,7 +434,7 @@
           </article>
 
           <article class="partner partner--alt reveal tilt">
-            <img src="assets/img/installs/water-exterior.webp" alt="Whole-home water treatment system installed outside a Texas home" width="750" height="1000" loading="lazy" style="object-position: 50% 62%" />
+            <img src="assets/img/hero-film-poster.webp" alt="A Texas home at night" width="1344" height="752" loading="lazy" />
             <div class="partner__body">
               <p class="eyebrow">For individuals</p>
               <h3>Become an affiliate</h3>
@@ -657,14 +449,6 @@
             </div>
           </article>
         </div>
-      </div>
-    </section>
-
-    <!-- Finale: scroll-scrubbed slogan -->
-    <section class="finale" aria-labelledby="finale-title">
-      <div class="finale__pin">
-        <h2 class="finale__title" id="finale-title"><span class="fw">Built</span> <span class="fw">for</span> <span class="fw">Better</span> <span class="fw">Living.</span></h2>
-        <p class="finale__sub">Better homes. Stronger businesses.</p>
       </div>
     </section>
 
@@ -698,8 +482,7 @@
       <p class="footer__tag"><span class="footer__tag-text">From sale to service.</span><span class="footer__line" aria-hidden="true"></span></p>
       <nav aria-label="Footer">
         <a href="#services">Home solutions</a>
-        <a href="#standard">Our standard</a>
-        <a href="#installs">Installs</a>
+                <a href="#installs">Installs</a>
         <a href="https://floquote.pro" target="_blank" rel="noopener">FloQuote.pro</a>
         <a href="/smartwater">SmartWater</a>
         <a href="#results">Business partnerships</a>
