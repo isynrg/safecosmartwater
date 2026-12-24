@@ -512,7 +512,16 @@ h1, h2, h3, .section__title, .hero__title, .results__title, .handoff__big, .stat
 .footer__tag { grid-column: 1 / -1; order: -1; font-family: "Manrope", "Inter", sans-serif; font-size: clamp(28px, 4vw, 44px); font-weight: 800; letter-spacing: -0.035em; color: #fff; }
 .footer .family__label { color: #a3b4bc; }
 
-/* Contact headline: word-by-word reveal with a weight sweep (driven in main.js) */
-.live-title { font-weight: 800; }
-.live-title .lw { display: inline-block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; vertical-align: top; }
-.live-title .lw > span { display: inline-block; will-change: transform; }
+/* Finale: scroll-scrubbed slogan (motion in main.js). Without motion it is a plain navy band. */
+.finale { background: var(--bg-dark); color: #fff; }
+.finale__pin { min-height: 70vh; display: grid; place-content: center; text-align: center; padding: 18vh 20px; overflow: hidden; }
+.has-finale-motion .finale { height: 240vh; }
+.has-finale-motion .finale__pin { position: sticky; top: 0; height: 100vh; min-height: 0; padding: 0 20px; }
+.finale__title { font-family: "Manrope", "Inter", sans-serif; font-size: clamp(54px, 12.5vw, 196px); font-weight: 800; line-height: .94; letter-spacing: -0.045em; max-width: 11ch; margin-inline: auto; text-wrap: balance; }
+.finale__title .fw { display: inline-block; will-change: transform, opacity; }
+.finale__sub { margin-top: clamp(20px, 3vw, 36px); font-size: clamp(18px, 1.8vw, 24px); font-weight: 500; color: #a3b4bc; }
+
+/* Footer slogan: wipe-in text with a drawn turquoise rule */
+.footer__tag { display: grid; gap: 14px; justify-items: start; }
+.footer__tag-text { display: inline-block; }
+.footer__line { display: block; width: min(320px, 60%); height: 3px; border-radius: 3px; background: var(--turq); transform-origin: left center; }

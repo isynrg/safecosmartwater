@@ -35,7 +35,7 @@
     nav.classList.remove("is-open");
     toggle.setAttribute("aria-expanded", "false");
   }));
-  const darkSections = $$(".hero, .statement, .paths, .results, .zoom, .films, .section--dark, .area, .footer");
+  const darkSections = $$(".hero, .statement, .paths, .results, .zoom, .films, .section--dark, .area, .finale, .footer");
   let lastY = window.scrollY;
   const progressBar = $(".progress span");
 
@@ -208,14 +208,21 @@
     gsap.registerPlugin(ScrollTrigger);
     gsap.from(".hero__title .line > span", { yPercent: 110, duration: 1.3, ease: "expo.out", stagger: 0.12, delay: 0.15 });
     gsap.to(".hero .reveal", { opacity: 1, y: 0, duration: 1.2, ease: "expo.out", stagger: 0.1, delay: 0.45 });
-    // "Built for Better Living.": words rise in while Manrope's weight sweeps from thin to heavy
-    const live = $$(".live-title .lw > span");
-    if (live.length) {
-      gsap.set(live, { yPercent: 105, fontWeight: 200, letterSpacing: "0.02em", color: "#0CB6B2" });
-      gsap.timeline({ scrollTrigger: { trigger: ".live-title", start: "top 85%", once: true } })
-        .to(live, { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.12 })
-        .to(live, { fontWeight: 800, letterSpacing: "-0.04em", duration: 1.4, ease: "power3.inOut", stagger: 0.12 }, 0.15)
-        .to(live, { color: "#18252C", duration: 1.2, ease: "power2.out", stagger: 0.12 }, 0.6);
+    // Finale: the slogan sticks while scrolling; each word sweeps from thin and faint to heavy and bright
+    const fw = $$(".finale .fw");
+    if (fw.length) {
+      document.documentElement.classList.add("has-finale-motion");
+      gsap.timeline({ scrollTrigger: { trigger: ".finale", start: "top top", end: "bottom bottom", scrub: 0.6 } })
+        .fromTo(".finale__title", { scale: 1.12 }, { scale: 1, ease: "none", duration: 1 }, 0)
+        .fromTo(fw, { fontWeight: 200, opacity: 0.12, yPercent: 30 },
+          { fontWeight: 800, opacity: 1, yPercent: 0, ease: "power2.out", duration: 0.45, stagger: 0.14 }, 0)
+        .fromTo(".finale__sub", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.25 }, 0.72);
+    }
+    // Footer: the slogan wipes in left to right and the turquoise rule draws under it
+    if ($(".footer__tag")) {
+      gsap.timeline({ scrollTrigger: { trigger: ".footer", start: "top bottom", end: "top 35%", scrub: 0.5 } })
+        .fromTo(".footer__tag-text", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", ease: "none" }, 0)
+        .fromTo(".footer__line", { scaleX: 0 }, { scaleX: 1, ease: "none" }, 0.1);
     }
     ScrollTrigger.batch(".reveal:not(.hero .reveal)", {
       start: "top 88%",
