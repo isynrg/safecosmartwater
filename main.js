@@ -35,7 +35,7 @@
     nav.classList.remove("is-open");
     toggle.setAttribute("aria-expanded", "false");
   }));
-  const darkSections = $$(".hero, .panel--dark, .results, .section--dark, .footer");
+  const darkSections = $$(".hero, .panel--dark, .results, .owner, .section--dark, .footer");
   let lastY = window.scrollY;
   const progressBar = $(".progress span");
 

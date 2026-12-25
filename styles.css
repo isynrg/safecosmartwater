@@ -568,3 +568,19 @@ body, h1, h2, h3, .section__title, .hero__title, .results__title, .handoff__big,
 .proof-pill span { color: #a8b8bf; }
 .showcase__bar a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 6px; color: #05625e; }
 ::selection { background: rgba(20,184,176,.32); color: inherit; }
+/* the owner */
+.owner { background: var(--bg-dark); color: #f1f6f7; padding: clamp(80px, 11vw, 140px) 0; }
+.owner__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
+.owner__photo { margin: 0; }
+.owner__photo img { width: 100%; height: auto; aspect-ratio: 620 / 882; object-fit: cover; border-radius: 12px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); }
+.owner__title { font-size: clamp(30px, 3.8vw, 46px); line-height: 1.08; font-weight: 700; letter-spacing: -0.03em; max-width: 18ch; text-wrap: balance; margin-bottom: 24px; }
+.owner__copy p { font-size: 18px; line-height: 1.6; color: #c9d7dc; max-width: 34em; margin: 0 0 16px; }
+.owner__copy .owner__sign { color: #0cb6b2; font-weight: 600; font-size: 16px; margin-top: 24px; }
+.owner__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.owner__cta .pbtn { flex: 0 1 auto; padding-inline: 24px; }
+@media (max-width: 800px) {
+  .owner__grid { grid-template-columns: minmax(0, 1fr); }
+  .owner__photo { max-width: 240px; }
+  .owner__photo img { aspect-ratio: 4 / 5; object-position: 50% 20%; }
+  .owner__cta .pbtn { flex: 1 1 100%; max-width: none; }
+}
