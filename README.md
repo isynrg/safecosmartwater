@@ -25,10 +25,12 @@ A single-page, scroll-driven story site for **SafeCo SmartWater Systems** (Irvin
 No build step. Serve the folder over HTTP (ES modules don't load from `file://`) or deploy the folder to any static host (Vercel, Netlify, GitHub Pages).
 
 ## Connect the booking form to your CRM
-Set `LEAD_ENDPOINT` at the top of `main.js` (or define `window.SAFECO_LEAD_ENDPOINT` before `main.js` loads) to a webhook URL
-(Zapier, Make, HubSpot, GoHighLevel, etc.). Leads are POSTed as JSON:
-`name, phone, zip, email, concern, time, source, submittedAt, page`.
-Until an endpoint is set, the form validates and then prompts the visitor to call (972) 472-2949.
+The booking form posts to `/api/lead` (a Vercel serverless function in `api/lead.js`), which sends the lead to GoHighLevel. Set one of these in Vercel → Project → Settings → Environment Variables, then redeploy:
+
+- `GHL_WEBHOOK_URL`: the URL of an **Inbound Webhook** trigger in a GHL workflow. The form JSON (name, phone, zip, email, concern, time, page) is forwarded to it.
+- or `GHL_TOKEN` + `GHL_LOCATION_ID`: a GHL Private Integration token with the `contacts.write` scope, plus the sub-account id. The contact is upserted, tagged `website lead` and `free water test`, and gets a note with the concern and best time to call.
+
+Until one is set, the form asks the visitor to call.
 
 ## Imagery
 Images were generated with Higgsfield and load from Higgsfield's CDN.
