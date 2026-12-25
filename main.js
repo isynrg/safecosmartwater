@@ -152,7 +152,7 @@
     cue.style.opacity = 1 - clamp(heroP / 0.1);
   }
 
-  // ---- Hero film (Higgsfield): fades in under the particles, scroll plays it ----
+  // ---- Hero film (Higgsfield): fills the hero, scroll plays it ----
   const film = $(".hero__film");
   const shade = $(".hero__shade");
   const heroEnd = $(".hero__end");
@@ -170,7 +170,7 @@
     window.addEventListener("touchstart", prime, { passive: true });
     const filmLoop = () => {
       const p = heroP;
-      const show = reduced ? 1 : smooth01(0.04, 0.3, p);
+      const show = 1; // film is the hero from the first frame
       film.style.opacity = show;
       shade.style.opacity = show;
       film.style.transform = `scale(${1.04 - 0.04 * show})`;
