@@ -584,3 +584,6 @@ body, h1, h2, h3, .section__title, .hero__title, .results__title, .handoff__big,
   .owner__photo img { aspect-ratio: 4 / 5; object-position: 50% 20%; }
   .owner__cta .pbtn { flex: 1 1 100%; max-width: none; }
 }
+.owner__copy .owner__sign { display: flex; flex-direction: column; gap: 2px; color: #9fb3bc; font-weight: 500; font-size: 15px; }
+.owner__name { color: #0cb6b2; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+.owner__title { max-width: 20ch; }
