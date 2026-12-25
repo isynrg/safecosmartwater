@@ -511,3 +511,9 @@ p { margin: 0; }
 /* Keep decorative ripples, chips and glows from widening the page on small phones.
    Clipped per section so the pinned (sticky) scenes keep working. */
 .hero, .journey, .system { overflow-x: clip; }
+
+/* audit fixes: small print contrast, slider and inline-link tap targets */
+.fineprint { color: var(--muted-ink); }
+.form__slots { color: #08745a; }
+.calc input[type=range] { height: 28px; }
+.cap .link-arrow { display: inline-flex; padding-block: 6px; }

@@ -68,3 +68,4 @@
 .lp-band .btn, .lp-prose .btn, .lp-aside .btn { border-radius: 6px; box-shadow: none; }
 .lp-band .btn { background: var(--turq); color: var(--bg-dark); }
 .lp-prose p, .lp-narrow p { color: #3d4a51; }
+.crumbs a { display: inline-block; padding-block: 6px; }

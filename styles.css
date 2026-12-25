@@ -562,3 +562,9 @@ body, h1, h2, h3, .section__title, .hero__title, .results__title, .handoff__big,
 /* hero without the particle house: the film is the picture from the start */
 .hero__shade { background: linear-gradient(180deg, rgba(11,37,52,.78) 0%, rgba(11,37,52,.35) 40%, rgba(11,37,52,.1) 62%, rgba(11,37,52,.55) 100%); }
 .hero__title { text-shadow: 0 2px 30px rgba(11,37,52,.45); }
+/* audit fixes */
+.grad { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--accent-2); }
+.handoff__who { color: #9fb3bc; }
+.proof-pill span { color: #a8b8bf; }
+.showcase__bar a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 6px; color: #05625e; }
+::selection { background: rgba(20,184,176,.32); color: inherit; }
