@@ -114,6 +114,10 @@ figure img { width: 100%; border-radius: 14px; object-fit: cover; }
 .book__copy p { font-size: 18px; line-height: 1.6; color: var(--muted); }
 .book__list { padding-left: 20px; line-height: 2; font-weight: 500; }
 .book__call a { font-size: 26px; font-weight: 700; color: var(--navy); text-decoration: none; }
+.book__pick { display: flex; gap: 8px; padding: 6px 6px 12px; }
+.pick { font: inherit; font-weight: 600; font-size: 15px; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #c9d8dd; background: #fff; color: var(--ink); cursor: pointer; }
+.pick.is-on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.pick:focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
 .book__embed { background: #fff; border-radius: 14px; padding: 10px; box-shadow: 0 30px 60px -40px rgba(11,37,52,.5); }
 
 .footer { background: var(--navy); color: #cfe0e5; padding: 72px 0 28px; }

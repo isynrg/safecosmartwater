@@ -40,4 +40,15 @@
   };
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
+
+  // Booking: switch between the GoHighLevel Repair and Maintenance calendars
+  const picks = $$(".pick");
+  const frame = document.querySelector(".book__embed iframe");
+  picks.forEach((b) => b.addEventListener("click", () => {
+    if (!frame || b.classList.contains("is-on")) return;
+    picks.forEach((x) => { const on = x === b; x.classList.toggle("is-on", on); x.setAttribute("aria-pressed", on); });
+    frame.id = b.dataset.cal + "_hvac";
+    frame.title = b.dataset.label;
+    frame.src = "https://api.leadconnectorhq.com/widget/booking/" + b.dataset.cal;
+  }));
 })();
