@@ -587,3 +587,5 @@ body, h1, h2, h3, .section__title, .hero__title, .results__title, .handoff__big,
 .owner__copy .owner__sign { display: flex; flex-direction: column; gap: 2px; color: #9fb3bc; font-weight: 500; font-size: 15px; }
 .owner__name { color: #0cb6b2; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
 .owner__title { max-width: 20ch; }
+.contact__go { align-self: center; display: grid; gap: 14px; justify-items: start; }
+.contact__go .form__note { text-align: left; margin: 0; }
