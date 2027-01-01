@@ -1399,10 +1399,15 @@
     fetch("/api/track/open", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: cp.shareToken }), keepalive: true }).catch(() => {});
   }
   /* ---------- signed agreements: saved online + emailed ---------- */
-  const signingNow = new Set();
+  const signingNow = new Set(), signTried = {};
+  // A failed save is retried by sync at most every 5 minutes, and never when the server refused it outright.
+  function shouldRetrySign(p) {
+    if (p.agreementRefused) return false;
+    return !signTried[p.id] || Date.now() - signTried[p.id] > 5 * 60000;
+  }
   async function recordSignature(p) {
     if (!HOSTED || !p || !p.signedAt || p.agreement || signingNow.has(p.id)) return;
-    signingNow.add(p.id);
+    signingNow.add(p.id); signTried[p.id] = Date.now();
     const F = financeFigures(p);
     const summary = { optionName: `${F.o.label} · ${F.o.name}`, total: money(F.t.total, 2), monthly: F.plan ? money(F.mo, 2) + "/mo" : "" };
     const proposal = Object.assign({}, p); delete proposal.snap;
@@ -1410,14 +1415,16 @@
     try {
       const r = await fetch("/api/agreements/sign", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || "Couldn't save the agreement online.");
+      if (!r.ok) { const err = new Error(j.error || "Couldn't save the agreement online."); err.refused = r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429; throw err; }
       p.agreement = { viewToken: j.viewToken, link: j.link, emailed: j.emailed || [], emailConfigured: !!j.emailConfigured, savedAt: Date.now() };
-      delete p.agreementError;
+      delete p.agreementError; delete p.agreementRefused;
       persistNow();
       toast(p.agreement.emailed.length ? `Agreement saved and emailed to ${p.agreement.emailed.join(" and ")}` : "Agreement saved online", "good");
     } catch (e) {
       p.agreementError = navigator.onLine ? e.message : "Offline. The agreement will save online when you're connected.";
-      persistNow();
+      if (e.refused) p.agreementRefused = true;
+      // keep it on this device only: persistNow() would start a sync, which retries, which fails again, and so on
+      if (mode === "client") LS.set("sc_client", clientP); else LS.set(PKEY, proposals);
     } finally {
       signingNow.delete(p.id);
       if (current && current.p === p && current.step === "sign" && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || "")) rerender();
@@ -1652,7 +1659,7 @@
       });
       LS.set(PKEY, proposals); LS.set("sc_synced:" + me.id, synced);
       if (data.shares) { const before = JSON.stringify(shareStats); shareStats = data.shares; LS.set("sc_shares", shareStats); if (before !== JSON.stringify(shareStats)) changedAny = true; }
-      proposals.filter((x) => x.signedAt && !x.agreement).forEach((x) => recordSignature(x));
+      proposals.filter((x) => x.signedAt && !x.agreement && shouldRetrySign(x)).forEach((x) => recordSignature(x));
       setSync("idle");
       if (changedAny) refreshAfterSync(changedOpen);
     } catch (e) {
@@ -1840,7 +1847,7 @@
       case "exit-present": presenting = false; try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {} return rerender();
       case "share": return shareProposal(p);
       case "send-back": return sendBack(p);
-      case "retry-save": delete p.agreementError; rerender(); return recordSignature(p);
+      case "retry-save": delete p.agreementError; delete p.agreementRefused; rerender(); return recordSignature(p);
       case "copy-agreement": return copyText(p.agreement.link || (location.origin + "/view#/agreement/" + p.agreement.viewToken));
       case "snooze": { const d = proposals.find((x) => x.id === a.dataset.id); if (d) { d.followupAt = Date.now(); log(d, "Followed up"); persistNow(); toast(`Marked followed up. We'll remind you again in 2 days.`, "good"); renderPipeline(); } return; }
       case "print": return window.print();
@@ -1884,11 +1891,11 @@
       }
       case "finalize": {
         if (a.classList.contains("disabled")) return toast("Complete the initials and customer signature first");
-        p.signedAt = Date.now(); p.status = "signed"; delete p.agreement; log(p, "Agreement signed"); persistNow(); rerender();
+        p.signedAt = Date.now(); p.status = "signed"; delete p.agreement; delete p.agreementError; delete p.agreementRefused; log(p, "Agreement signed"); persistNow(); rerender();
         toast("Agreement signed", "good");
         return recordSignature(p);
       }
-      case "unsign": if (await confirmBox("Reopen this agreement? Signatures are kept but it will need to be signed again.", "Reopen")) { p.signedAt = null; p.status = "presented"; delete p.agreement; delete p.agreementError; log(p, "Agreement reopened"); persistNow(); rerender(); } return;
+      case "unsign": if (await confirmBox("Reopen this agreement? Signatures are kept but it will need to be signed again.", "Reopen")) { p.signedAt = null; p.status = "presented"; delete p.agreement; delete p.agreementError; delete p.agreementRefused; log(p, "Agreement reopened"); persistNow(); rerender(); } return;
       case "mark-installed": p.status = "installed"; log(p, "Installed"); persistNow(); toast("Marked installed", "good"); return;
       case "import-link": {
         const m = modal(`<h3>Import a signed link</h3><p class="muted">Paste the link the homeowner sent back.</p><label class="field"><input id="impL" placeholder="https://…#/return/…"></label><div class="row end gap"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="impGo">Import</button></div>`);
