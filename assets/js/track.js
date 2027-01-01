@@ -18,8 +18,8 @@
     // Use Tag Manager OR the direct tags below, not both, or every hit counts twice.
     gtmId: "",          // e.g. "GTM-XXXXXXX". When set, only dataLayer events are sent.
     ga4Id: "G-E50800BQPK", // GA4 property "Safeco Systems", web stream www.safecopro.com
-    adsId: "",          // Google Ads tag, e.g. "AW-123456789"
-    adsLeadLabel: "",   // Google Ads conversion label for a form lead
+    adsId: "AW-18668164184", // Google Ads account 730-006-0197
+    adsLeadLabel: "tyyxCJXU-NkdENio1sVF", // "Lead form submitted" conversion
     adsCallLabel: "",   // Google Ads conversion label for a phone tap
     metaPixelId: "",    // e.g. "123456789012345"
   };
