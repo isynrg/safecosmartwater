@@ -17,6 +17,7 @@ const ROUTES = {
   "track/open": require("../_lib/handlers/track/open.js"),
   "agreements/sign": require("../_lib/handlers/agreements/sign.js"),
   "agreements/view": require("../_lib/handlers/agreements/view.js"),
+  "leads/inbound": require("../_lib/handlers/leads/inbound.js"),
 };
 module.exports = async (req, res) => {
   const q = req.query || {};

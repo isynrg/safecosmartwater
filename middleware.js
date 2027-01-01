@@ -12,6 +12,7 @@ const PUBLIC = [
   /^\/api\/auth\/(login|setup|status|logout)$/,
   /^\/api\/track\/open$/,
   /^\/api\/agreements\/(sign|view)$/,
+  /^\/api\/leads\/inbound$/, // checked by its own shared key
   /^\/assets\//,
   /^\/css\//,
   /^\/js\/(data|ewg-parse|app|login|landing|demo-link)\.js$/,
