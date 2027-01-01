@@ -61,6 +61,14 @@ Proposals and company settings save on the device first (so the app works offlin
 - Newer edits win when the same proposal is changed on two devices. Deletions sync too.
 - The top bar shows **All changes saved**, **Saving…** or **Offline · saved on this device**. Sync runs on changes, every minute, when the app comes back into view, and when the connection returns.
 
+## Website leads
+
+`POST /api/leads/inbound` turns a website form submission into a draft proposal. A GoHighLevel workflow (Form Submitted → Webhook) sends it.
+
+- `LEADS_KEY` (Vercel environment variable) is the shared key. Send it as an `x-lead-key` header or a `lead_key` custom-data field. Without it the address refuses everything.
+- `LEADS_OWNER_EMAIL` (optional) picks which team member gets the drafts. Default: the first active owner.
+- One draft per contact. A repeat submission adds a line to the activity log and never overwrites a rep's edits.
+
 ## Where data lives
 
 Proposals and settings are saved **in each device's browser** (localStorage). Nothing is sent to a server. A shared link carries its proposal inside the link itself. To move data between devices, use Backup / Restore. The settings PIN keeps reps out of pricing on a shared tablet. It is not real security.
