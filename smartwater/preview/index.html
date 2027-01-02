@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free Water Screening in DFW | SafeCo SmartWater (preview)</title>
+  <meta name="description" content="Check your local water report, then book a free in-home water screening with SafeCo SmartWater in Dallas–Fort Worth." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0B2534" />
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="/smartwater/preview/img/pour.webp" />
+  <link rel="stylesheet" href="/smartwater/preview/styles.css" />
+</head>
+<body>
+  <a class="skip" href="#book">Skip to the screening form</a>
+  <p class="pv">Private preview. The live page has not changed. <a href="/smartwater">See the live page</a></p>
+
+  <header class="nav">
+    <a href="#top" aria-label="SafeCo SmartWater, top of page"><img src="/smartwater/preview/img/logo-dark.webp" alt="SAFECO SmartWater Systems" width="720" height="62" /></a>
+    <nav aria-label="Main">
+      <a href="#lookup">Your water</a>
+      <a href="#system">The system</a>
+      <a class="nav__tel" href="tel:+19724722949">(972) 472-2949</a>
+    </nav>
+    <a class="btn btn--sm nav__cta" href="#book" data-cta="nav">Free water screening</a>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero__media">
+        <video id="pour" muted loop playsinline autoplay preload="metadata" poster="/smartwater/preview/img/pour.webp" aria-hidden="true" tabindex="-1">
+          <source src="/smartwater/preview/img/pour.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="hero__copy">
+        <h1 class="lines">
+          <span class="ln"><span>Your home</span></span>
+          <span class="ln"><span>is upgraded.</span></span>
+          <span class="ln"><span class="grad">Is your water?</span></span>
+        </h1>
+        <p class="hero__sub">Find out what’s coming out of your own tap. A free SafeCo SmartWater screening shows you the numbers and which options fit your home.</p>
+        <div class="ctas">
+          <a class="btn" href="#book" data-cta="hero">Get my free water screening</a>
+          <a class="btn btn--line" href="#lookup" data-cta="hero-zip">Check my local water</a>
+        </div>
+        <p class="hero__facts"><span>Free, in your home</span><span>About 30 minutes</span><span>No obligation to buy</span></p>
+      </div>
+    </section>
+
+    <section class="lookup" id="lookup">
+      <div class="wrap">
+        <h2 class="rise">What does your local water report say?</h2>
+        <form class="zip rise" id="zipForm" novalidate>
+          <label for="zip">Enter your ZIP code</label>
+          <div class="zip__row">
+            <input id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="75034" aria-describedby="zipMsg" />
+            <button class="btn" type="submit">Check my water report</button>
+          </div>
+          <p class="zip__msg" id="zipMsg" role="alert"></p>
+        </form>
+
+        <div class="result" id="result" hidden tabindex="-1" aria-live="polite">
+          <p class="result__lead" id="rLead"></p>
+          <div class="scale" id="rScale">
+            <div class="scale__bar"><i id="rFill"></i></div>
+            <div class="scale__num" id="rNum"></div>
+            <ol class="scale__cls" aria-hidden="true"><li style="flex:60">Soft</li><li style="flex:60">Moderately hard</li><li style="flex:60">Hard</li><li style="flex:70">Very hard</li></ol>
+          </div>
+          <p class="result__more" id="rMore"></p>
+          <div class="result__cta">
+            <p><strong>This is your supplier’s number, not your tap’s.</strong> Hardness changes through the year and from home to home.</p>
+            <a class="btn btn--dark" href="#book" data-cta="lookup">Test my actual tap, free</a>
+          </div>
+          <p class="result__src" id="rSrc"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="book" id="book">
+      <div class="wrap book__grid">
+        <div class="book__copy">
+          <h2 class="rise">A report is a starting point. Let’s test your actual&nbsp;tap.</h2>
+          <p class="rise">We test at your kitchen sink, explain each number in plain English, and you keep the results.</p>
+          <dl class="tests rise">
+            <div><dt>Hardness</dt><dd>The minerals behind scale, spots and soap film. This number decides if a softener makes sense.</dd></div>
+            <div><dt>Chlorine</dt><dd>The disinfectant your city adds on purpose. It can affect taste and smell.</dd></div>
+            <div><dt>Dissolved solids</dt><dd>Everything dissolved in your water, as one number.</dd></div>
+          </dl>
+          <p class="fine rise">This screening doesn’t check for lead, bacteria or PFAS. A certified lab can test for those.</p>
+        </div>
+
+        <div class="form" id="form">
+          <div class="form__top">
+            <h3>Free water screening</h3>
+            <p id="stepText" aria-live="polite">Step 1 of 3</p>
+          </div>
+          <div class="form__bar" aria-hidden="true"><i id="stepBar"></i></div>
+
+          <form id="qualify" novalidate>
+            <fieldset class="step" data-step="1">
+              <legend>About your home</legend>
+              <div class="fld">
+                <label for="fzip">ZIP code</label>
+                <input id="fzip" inputmode="numeric" autocomplete="postal-code" maxlength="5" aria-describedby="fzipErr" />
+                <p class="err" id="fzipErr" role="alert"></p>
+              </div>
+              <div class="fld" role="group" aria-labelledby="ownL">
+                <span id="ownL" class="lbl">Do you own the home?</span>
+                <div class="opts"><label><input type="radio" name="own" value="Own" /><span>I own it</span></label><label><input type="radio" name="own" value="Rent" /><span>I rent</span></label></div>
+              </div>
+              <div class="fld" role="group" aria-labelledby="ppl">
+                <span id="ppl" class="lbl">How many people live there?</span>
+                <div class="opts"><label><input type="radio" name="people" value="1-2" /><span>1–2</span></label><label><input type="radio" name="people" value="3-4" /><span>3–4</span></label><label><input type="radio" name="people" value="5+" /><span>5 or more</span></label></div>
+              </div>
+              <button class="btn btn--full" type="button" data-next>Next</button>
+            </fieldset>
+            <fieldset class="step" data-step="2" hidden>
+              <legend>What have you noticed?</legend>
+              <p class="hint">Pick any that apply, or none.</p>
+              <div class="opts opts--col">
+                <label><input type="checkbox" name="c" value="Scale" /><span>White buildup on fixtures</span></label>
+                <label><input type="checkbox" name="c" value="Spots" /><span>Spots on glasses or shower doors</span></label>
+                <label><input type="checkbox" name="c" value="Taste" /><span>Taste or chlorine smell</span></label>
+                <label><input type="checkbox" name="c" value="Bottled" /><span>Buying a lot of bottled water</span></label>
+                <label><input type="checkbox" name="c" value="Curious" /><span>Just curious what’s in it</span></label>
+              </div>
+              <div class="form__nav"><button class="link" type="button" data-back>Back</button><button class="btn" type="button" data-next>Next</button></div>
+            </fieldset>
+          </form>
+
+          <div class="step" data-step="3" hidden>
+            <h4 tabindex="-1" id="s3h">Where should we reach you?</h4>
+            <div class="ghl" id="ghl"></div>
+            <p class="fine">This sends a request. We’ll contact you to set the time. By submitting, you agree SafeCo may call or text you about your appointment. <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+            <div class="form__nav"><button class="link" type="button" data-back>Back</button><a class="link" href="tel:+19724722949">Or call (972) 472-2949</a></div>
+          </div>
+          <noscript><p>Call <a href="tel:+19724722949">(972) 472-2949</a> to book your free screening.</p></noscript>
+        </div>
+      </div>
+    </section>
+
+    <section class="sys" id="system">
+      <div class="wrap">
+        <div class="sys__head">
+          <h2 class="rise">Softer water at every tap. <span class="grad">Filtered water for your glass.</span></h2>
+          <p class="rise">Two parts treat the whole house. Two more sit under the kitchen sink, just for drinking and cooking.</p>
+        </div>
+        <div class="sys__grid">
+          <div class="stages" id="stages">
+            <article class="stage" data-s="1">
+              <div class="crop" aria-hidden="true"></div>
+              <p class="where">Whole home</p>
+              <h3>Water softening</h3>
+              <p>Takes out the calcium and magnesium that leave scale on fixtures, spots on glass and crust inside your water heater.</p>
+              <p class="spec">50 lb of high-capacity resin, digital ProValve control</p>
+            </article>
+            <article class="stage" data-s="2">
+              <div class="crop" aria-hidden="true"></div>
+              <p class="where">Whole home</p>
+              <h3>Carbon filtration</h3>
+              <p>Reduces chlorine taste and odor before water reaches your showers and faucets.</p>
+              <p class="spec">15 lb of coconut-shell carbon</p>
+            </article>
+            <article class="stage" data-s="3">
+              <div class="crop" aria-hidden="true"></div>
+              <p class="where">Under the kitchen sink</p>
+              <h3>Reverse osmosis</h3>
+              <p>Pushes drinking water through a very fine membrane to lower the dissolved solids in what you drink and cook with.</p>
+              <p class="spec">Treats the kitchen drinking tap, not the showers</p>
+            </article>
+            <article class="stage" data-s="4">
+              <div class="crop" aria-hidden="true"></div>
+              <p class="where">Under the kitchen sink</p>
+              <h3>Remineralization</h3>
+              <p>Adds calcium and magnesium back on the way to the faucet, for a clean, balanced taste.</p>
+              <p class="spec">The last step before your glass</p>
+            </article>
+          </div>
+          <div class="rig" aria-hidden="true">
+            <div class="rig__in" id="rig" data-on="1">
+              <div class="rig__glow"></div>
+              <img class="dim" src="/smartwater/preview/img/system.webp" width="1084" height="730" alt="" loading="lazy" />
+              <img class="lit l1" src="/smartwater/preview/img/system.webp" alt="" loading="lazy" />
+              <img class="lit l2" src="/smartwater/preview/img/system.webp" alt="" loading="lazy" />
+              <img class="lit l3" src="/smartwater/preview/img/system.webp" alt="" loading="lazy" />
+              <img class="lit l4" src="/smartwater/preview/img/system.webp" alt="" loading="lazy" />
+            </div>
+          </div>
+        </div>
+        <div class="sys__end rise">
+          <p>You may need all four, one, or none. The screening tells you which.</p>
+          <a class="btn" href="#book" data-cta="system">Get my free water screening</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <img src="/smartwater/preview/img/logo-dark.webp" alt="SAFECO SmartWater Systems" width="720" height="62" loading="lazy" />
+      <p>2300 Valley View Ln, Irving, TX 75062<br /><a href="tel:+19724722949">(972) 472-2949</a>, Mon–Fri, 8 AM–5 PM</p>
+      <p class="fine">Individual results vary with your water chemistry. This preview covers the top half of the page. The water journey, family calculator, installs and reviews come next.</p>
+    </div>
+  </footer>
+
+  <div class="mcta" id="mcta"><a class="btn btn--full" href="#book" data-cta="sticky">Free water screening</a></div>
+
+  <script src="/smartwater/preview/zips.js" defer></script>
+  <script src="/smartwater/preview/main.js" defer></script>
+</body>
+</html>
